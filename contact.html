@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIGON.LAB お問い合わせ・ご相談</title>
+  <style>
+    :root {
+      --bg-dark: #0e0e10;
+      --card-bg: #18181c;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --text-main: #f4f4f6;
+      --text-muted: #9e9ea8;
+      --border-color: #2e2e36;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.6;
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .header {
+      background: linear-gradient(135deg, #b89225 0%, #f3d778 50%, #c9a22e 100%);
+      color: #111;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+    .header p {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .form-body {
+      padding: 26px 20px 30px;
+    }
+    .form-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .form-desc {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: var(--gold);
+      color: #111;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    input, textarea {
+      width: 100%;
+      background: #101013;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 16px;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #c9a22e 0%, #e5c158 100%);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .tel-shortcut {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+    .tel-shortcut p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .tel-link {
+      display: block;
+      padding: 12px;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .done-box {
+      display: none;
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 26px;
+      margin-bottom: 16px;
+    }
+    .done-box h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .done-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #666;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>AIGON.LAB</h1>
+      <p>AI LANGUAGE RESEARCH INSTITUTE</p>
+    </div>
+
+    <div class="form-body" id="formSection">
+      <div class="form-title">お問い合わせ・ご相談</div>
+      <div class="form-desc">AI活用やホームページ制作について、お気軽にご相談ください。</div>
+
+      <form id="contactForm">
+        <div class="field">
+          <label>メールアドレス <span class="badge">必須</span></label>
+          <input type="email" name="email" placeholder="example@email.com" required>
+        </div>
+
+        <div class="field">
+          <label>お名前 <span class="badge">必須</span></label>
+          <input type="text" name="name" placeholder="例：山田 太郎" required>
+        </div>
+
+        <div class="field">
+          <label>ご相談内容 <span class="badge">必須</span></label>
+          <textarea name="message" placeholder="ご相談したい内容やご質問をご自由にお書きください。" required></textarea>
+        </div>
+
+        <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+
+        <button type="submit" class="submit-btn" id="submitBtn">この内容で送信する</button>
+      </form>
+
+      <div class="tel-shortcut">
+        <p>お急ぎの方はお電話でも承ります（9:00〜18:00）</p>
+        <a href="tel:09039889970" class="tel-link">📞 090-3988-9970</a>
+      </div>
+    </div>
+
+    <div class="form-body done-box" id="doneSection">
+      <div class="check-circle">✓</div>
+      <h2>お問い合わせを受け付けました</h2>
+      <p>ご連絡ありがとうございます。<br>内容を確認のうえ、担当者より折り返しご連絡いたします。</p>
+      <a href="index.html" class="back-btn">トップページへ戻る</a>
+    </div>
+
+    <div class="footer">© AIGON.LAB All Rights Reserved.</div>
+  </div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxHtePwKev5UJ_TobV0XpwS0VxpmUSELSq6k4ZASQXLgRXpu_Etzv49X8aIdGPE-JLXg/exec';
+    const SECRET = 'aigon_lab_2026_secure_key';
+
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+
+      const formData = new URLSearchParams(new FormData(e.target));
+      formData.append('secret', SECRET);
+
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: formData
+        });
+        document.getElementById('formSection').style.display = 'none';
+        document.getElementById('doneSection').style.display = 'block';
+        e.target.reset();
+      } catch (err) {
+        alert('通信エラーが発生しました。時間をおいて再度お試しください。');
+        btn.disabled = false;
+        btn.textContent = 'この内容で送信する';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>飲食店ホームページ サンプル一覧 | Esprit Artisan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#f6f4f1;color:#2a2a2a}
+
+.header{background:#1c1008;padding:40px 20px;text-align:center}
+.header h1{font-family:'Noto Serif JP',serif;font-size:clamp(1.4rem,4vw,2rem);color:#fff;font-weight:700;margin-bottom:8px}
+.header p{font-size:13px;color:rgba(255,255,255,.6)}
+
+.main{max-width:720px;margin:0 auto;padding:48px 20px 64px;display:flex;flex-direction:column;gap:48px}
+
+.sample{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+.sample img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.sample-body{padding:28px 32px 32px}
+.sample-num{font-size:11px;color:#aaa;letter-spacing:.15em;margin-bottom:8px}
+.sample-name{font-family:'Noto Serif JP',serif;font-size:1.4rem;font-weight:700;margin-bottom:6px}
+.sample-sub{font-size:13px;color:#888;margin-bottom:24px}
+.btn{display:inline-block;background:#2a2a2a;color:#fff;font-size:14px;font-weight:700;padding:13px 40px;border-radius:8px;text-decoration:none;letter-spacing:.06em;transition:background .2s}
+.btn:hover{background:#555}
+
+/* BACK TO AIGON.LAB */
+.back-bar{padding:0 20px 56px;text-align:center}
+.btn-back-aigon{display:inline-flex;align-items:center;gap:8px;color:#1c1008;background:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.1em;padding:13px 32px;border:1.5px solid #1c1008;border-radius:8px;transition:background .2s,color .2s}
+.btn-back-aigon:hover{background:#1c1008;color:#fff}
+
+footer{background:#1a1a1a;color:#666;font-size:11px;text-align:center;padding:20px;letter-spacing:.08em}
+footer a{color:#888;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>飲食店ホームページ サンプル一覧</h1>
+  <p>5種類のデザインテーマをご用意しています</p>
+</div>
+
+<main class="main">
+
+  <div class="sample">
+    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=70&w=1200&auto=format&fit=crop" alt="和食テンプレート">
+    <div class="sample-body">
+      <p class="sample-num">SAMPLE 01</p>
+      <p class="sample-name">和食・日本料理</p>
+      <p class="sample-sub">黒・金 高級感のある落ち着いたデザイン</p>
+      <a class="btn" href="washoku.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+  <div class="sample">
+    <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=70&w=1200&auto=format&fit=crop" alt="カフェテンプレート">
+    <div class="sample-body">
+      <p class="sample-num">SAMPLE 02</p>
+      <p class="sample-name">カフェ・洋食</p>
+      <p class="sample-sub">白・ベージュ ナチュラルでおしゃれなデザイン</p>
+      <a class="btn" href="cafe.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+  <div class="sample">
+    <img src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?q=70&w=1200&auto=format&fit=crop" alt="居酒屋テンプレート">
+    <div class="sample-body">
+      <p class="sample-num">SAMPLE 03</p>
+      <p class="sample-name">居酒屋・ラーメン</p>
+      <p class="sample-sub">赤・黒 力強くインパクトのあるデザイン</p>
+      <a class="btn" href="izakaya.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+  <div class="sample">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=70&w=1200&auto=format&fit=crop" alt="ファミリーレストランテンプレート">
+    <div class="sample-body">
+      <p class="sample-num">SAMPLE 04</p>
+      <p class="sample-name">ファミリーレストラン</p>
+      <p class="sample-sub">オレンジ・緑 明るく親しみやすいデザイン</p>
+      <a class="btn" href="family.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+  <div class="sample">
+    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=70&w=1200&auto=format&fit=crop" alt="フレンチテンプレート">
+    <div class="sample-body">
+      <p class="sample-num">SAMPLE 05</p>
+      <p class="sample-name">フレンチ・イタリアン</p>
+      <p class="sample-sub">白・深緑 上品で洗練されたデザイン</p>
+      <a class="btn" href="french.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+  <div class="sample" style="border:2px solid #2a2a2a;position:relative">
+    <span style="position:absolute;top:12px;left:12px;background:#2a2a2a;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.08em">6ページ構成</span>
+    <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=70&w=1200&auto=format&fit=crop" alt="プレミアムカフェサイト">
+    <div class="sample-body">
+      <p class="sample-num">PREMIUM</p>
+      <p class="sample-name">KINARI CAFE &amp; TABLE</p>
+      <p class="sample-sub">多ページ構成 15万円版モデル</p>
+      <a class="btn" href="kinari/index.html" target="_blank">サンプルを見る</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="back-bar">
+  <a class="btn-back-aigon" href="https://toretamoo.com/tenjiCorp/">← AIGON.LABへ戻る</a>
+</div>
+
+<footer>© 2025 Esprit Artisan — <a href="../index.html">トップへ戻る</a></footer>
+</body>
+</html>

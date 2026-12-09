@@ -229,6 +229,32 @@
     .top-bar > div:last-child > * { flex: 1 1 100%; }
   }
 </style>
+<style id="tool-card-uniform">
+  /* AI業務ツール倉庫：カードを同じ大きさにそろえ、長い説明は途中までにして「全文を読む」で開く */
+  #tools-list { grid-auto-rows: 1fr; }
+  #tools-list .item-card { height: 100%; }
+  #tools-list .item-card > div:first-child { min-height: 0; }
+  #tools-list .tool-desc {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6;
+    overflow: hidden; margin-bottom: 8px; min-height: 9.6em;
+  }
+  .more-btn {
+    display: block; margin: 0 0 12px 0; padding: 0; background: none; border: 0;
+    color: #f3d28b; font-weight: 700; font-size: 0.86rem; text-decoration: underline; cursor: pointer; text-align: left;
+  }
+  .more-spacer { display: block; height: 1.4em; margin: 0 0 12px 0; }
+  .tool-modal { position: fixed; inset: 0; z-index: 10000; background: rgba(2, 6, 18, 0.82); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .tool-modal-sheet {
+    width: min(640px, 100%); max-height: 88vh; display: flex; flex-direction: column;
+    background: #0f172a; border: 1.5px solid #d4af37; border-radius: 14px; box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6); overflow: hidden;
+  }
+  .tool-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: #060913; border-bottom: 1px solid rgba(212, 175, 55, 0.4); }
+  .tool-modal-head h3 { margin: 0; font-size: 1.05rem; color: #f3d28b; line-height: 1.4; }
+  .tool-modal-close { flex: none; background: #8c6d2e; color: #fff; border: 0; border-radius: 999px; padding: 7px 16px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+  .tool-modal-body { padding: 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.8; color: #e2e8f0; }
+  .tool-modal-foot { padding: 12px 18px 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; gap: 10px; flex-wrap: wrap; }
+  .tool-modal-foot .action-btn { flex: 1 1 200px; }
+</style>
 </head>
 <body>
   <header class="header">
@@ -433,6 +459,12 @@
         top.append(t);
       }
       top.append(node('p', row.body || '', 'tool-desc'));
+      const more = node('button', '▼ 全文を読む', 'more-btn');
+      more.type = 'button';
+      more.hidden = true;
+      more.addEventListener('click', () => openToolModal(row));
+      top.append(more);
+      top.append(node('span', '', 'more-spacer'));
       e.append(top);
 
       const url = safeURL(row.url);
@@ -448,6 +480,51 @@
       return e;
     }
 
+    // 長い説明だけに「全文を読む」を出す（切れていないカードは、そのまま）
+    function markClamp() {
+      document.querySelectorAll('#tools-list .item-card').forEach(card => {
+        const d = card.querySelector('.tool-desc'), m = card.querySelector('.more-btn'), sp = card.querySelector('.more-spacer');
+        if (!d || !m) return;
+        const cut = d.scrollHeight > d.clientHeight + 1;
+        m.hidden = !cut;
+        if (sp) sp.hidden = cut;
+      });
+    }
+    let clampTimer;
+    window.addEventListener('resize', () => { clearTimeout(clampTimer); clampTimer = setTimeout(markClamp, 150); });
+
+    function openToolModal(row) {
+      const back = node('div', undefined, 'tool-modal');
+      back.setAttribute('role', 'dialog');
+      back.setAttribute('aria-modal', 'true');
+      const sheet = node('div', undefined, 'tool-modal-sheet');
+      const head = node('div', undefined, 'tool-modal-head');
+      head.append(node('h3', row.title || 'AI業務ツール'));
+      const close = node('button', '× 閉じる', 'tool-modal-close');
+      close.type = 'button';
+      head.append(close);
+      const body = node('div', row.body || '', 'tool-modal-body');
+      sheet.append(head, body);
+      const url = safeURL(row.url);
+      if (url) {
+        const foot = node('div', undefined, 'tool-modal-foot');
+        const a = node('a', 'このツールを開く →', 'action-btn');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        foot.append(a);
+        sheet.append(foot);
+      }
+      back.append(sheet);
+      const prevOverflow = document.body.style.overflow;
+      function end() { back.remove(); document.body.style.overflow = prevOverflow; document.removeEventListener('keydown', onKey); }
+      function onKey(ev) { if (ev.key === 'Escape') end(); }
+      close.addEventListener('click', end);
+      back.addEventListener('click', ev => { if (ev.target === back) end(); });
+      document.addEventListener('keydown', onKey);
+      document.body.style.overflow = 'hidden';
+      document.body.append(back);
+      close.focus();
+    }
+
     async function loadOne(name, v) {
       const list = $(name + '-list');
       list.replaceChildren();
@@ -456,6 +533,7 @@
         const rows = await readAll(name);
         if (v !== version || !saved(KEY)) return;
         list.replaceChildren(...rows.map(name === 'prompts' ? buildPromptCard : buildToolCard));
+        if (name === 'tools') requestAnimationFrame(markClamp);
         message(name + '-status', rows.length ? fetchedMessage(rows.length) :
           '取得完了：0件。管理者が登録した' + (name === 'prompts' ? 'プロンプト' : 'ツール') + 'はまだありません。');
       } catch (e) {

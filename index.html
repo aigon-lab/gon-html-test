@@ -1,2226 +1,360 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="単なるWebデザイナーやITエンジニアの枠を超えた、空間と商売の動線設計者 × 実戦型AIビジネスプロデューサー。30年以上の店舗経営経験と最新AIで現場に伴走します。">
-  <meta name="theme-color" content="#050914">
-  <title>AIGON.LAB｜空間と商売の動線設計 × 実戦型AIビジネスプロデューサー</title>
-  <link rel="icon" href="AIGON_LAB_favicon_gold.png" type="image/png">
-  <link rel="apple-touch-icon" href="AIGON_LAB_favicon_gold.png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="custom.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>炭火割烹 芳翠（ほうすい） | 小田原の旬を味わう和食処</title>
   <style>
-    /* =========================================================
-       外部CSS（style.css / custom.css）の余白バグ・色上書きを完全制御
-       ========================================================= */
-    html.text-large {
-      font-size: 115%;
+    :root {
+      /* いまどきの上品な和モダン・ラグジュアリー配色 */
+      --primary-gold: #d97706; /* 落ち着いた琥珀ゴールド */
+      --accent-call: linear-gradient(135deg, #1e293b, #0f172a); /* 洗練された漆黒 */
+      --accent-gold-btn: linear-gradient(135deg, #d97706, #b45309); /* 黄金ボタン */
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --bg-base: #f1f5f9;
+      --card-bg: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.12);
     }
-    html.text-large p,
-    html.text-large li,
-    html.text-large span {
-      line-height: 1.85;
-    }
-
-    /* ヘッダー・メニューバーを1行でピタッと引き締める */
-    .site-header .brand-logo {
-      border-radius: 6px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-    }
-    .site-header .brand-descriptor {
-      display: none !important;
-    }
-    .site-header .nav {
-      gap: 18px !important;
-    }
-    .site-header .nav a,
-    .font-size-btn {
-      white-space: nowrap !important;
-      font-size: 0.85rem !important;
-      letter-spacing: 0.02em;
-    }
-    .font-size-btn {
-      background: #faf8f3;
-      color: #191b1f;
-      border: 1px solid #8c6d2e;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .font-size-btn.active {
-      background: #8c6d2e;
-      color: #ffffff;
-    }
-
-    /* ヒーロー背景 */
-    .hero {
-      background: #040812 !important;
-      position: relative !important;
-      overflow: hidden !important;
-    }
-    .hero::before,
-    .hero::after {
-      display: none !important;
-      content: none !important;
-    }
-    .hero .hero-visual {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      background-image:
-        linear-gradient(90deg, rgba(4, 8, 18, 0.58) 0%, rgba(4, 8, 18, 0.28) 48%, rgba(4, 8, 18, 0.05) 100%),
-        url("corporate-reference.png") !important;
-      background-size: cover !important;
-      background-position: right center !important;
-      background-repeat: no-repeat !important;
-      -webkit-mask-image: none !important;
-      mask-image: none !important;
-      opacity: 1 !important;
-    }
-    .hero .hero-inner h1 {
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
-    }
-    .hero .hero-inner p {
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
-    }
-
-    /* 4マスの実績グリッド */
-    .quick-info-grid {
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      text-align: center !important;
-    }
-    @media (max-width: 820px) {
-      .quick-info-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      }
-    }
-    .quick-info-grid > div {
-      min-width: 0;
-      padding: 20px 14px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      text-align: center !important;
-    }
-    .quick-info-grid span {
-      display: block;
-      font-size: 0.72rem !important;
-      letter-spacing: 0.04em !important;
-      color: #8c6d2e !important;
-      margin-bottom: 4px !important;
-      word-break: break-word;
-    }
-    .quick-info-grid strong {
-      display: block;
-      font-size: 0.96rem !important;
-      line-height: 1.45 !important;
-      text-align: center !important;
-    }
-
-    /* ゴールドアクセント統一 */
-    .eyebrow,
-    .outcomes-title span,
-    .outcome-grid article > span {
-      color: #8c6d2e !important;
-    }
-    .hero .eyebrow {
-      color: #f3d28b !important;
-    }
-    .outcome-grid article {
-      border-top-color: #8c6d2e !important;
-      border-left-color: #8c6d2e !important;
-    }
-    .outcome-grid article::before {
-      background: #8c6d2e !important;
-    }
-
-    /* 現場主義のAI活用セクション */
-    #ai-field-wrap {
-      display: block !important;
-      position: relative !important;
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      padding: 64px 0 !important;
-      margin: 0 !important;
-      background: #f6f3ec !important;
-      color: #191b1f !important;
-      overflow: visible !important;
-    }
-    #ai-field-wrap h2 {
-      font-size: clamp(1.5rem, 2.8vw, 2.15rem) !important;
-      line-height: 1.35 !important;
-      margin: 8px 0 14px 0 !important;
-      color: #191b1f !important;
-    }
-    .ai-field-lead {
-      max-width: 780px;
-      font-size: 0.98rem;
-      line-height: 1.8;
-      color: #3d4047;
-      margin: 0 0 28px 0;
-    }
-    .ai-field-photo-box {
-      display: block !important;
-      position: relative !important;
-      width: 100% !important;
-      max-width: 780px !important;
-      height: auto !important;
-      min-height: 0 !important;
-      margin: 0 auto 32px auto !important;
-      border-radius: 12px !important;
-      overflow: hidden !important;
-      background: #191b1f !important;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12) !important;
-    }
-    .ai-field-photo-box img {
-      display: block !important;
-      position: static !important;
-      width: 100% !important;
-      height: auto !important;
-      max-height: none !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: none !important;
-    }
-    .ai-field-photo-box figcaption {
-      display: block !important;
-      position: static !important;
-      background: #191b1f !important;
-      color: #f3d28b !important;
-      font-size: 0.85rem !important;
-      font-weight: 700 !important;
-      padding: 12px 16px !important;
-      text-align: center !important;
-    }
-    .ai-field-cards {
-      display: grid !important;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important;
-      gap: 18px !important;
-      height: auto !important;
-      min-height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    .ai-field-card {
-      background: #ffffff !important;
-      border-left: 4px solid #8c6d2e !important;
-      border-radius: 8px !important;
-      padding: 20px !important;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04) !important;
-      height: auto !important;
-      min-height: 0 !important;
-    }
-    .ai-field-card span {
-      display: block !important;
-      font-size: 0.78rem !important;
-      font-weight: 700 !important;
-      color: #8c6d2e !important;
-      margin-bottom: 6px !important;
-    }
-    .ai-field-card h3 {
-      font-size: 1.05rem !important;
-      line-height: 1.45 !important;
-      margin: 0 0 8px 0 !important;
-      color: #191b1f !important;
-    }
-    .ai-field-card p {
-      font-size: 0.88rem !important;
-      line-height: 1.7 !important;
-      margin: 0 !important;
-      color: #44474e !important;
-    }
-
-    /* 料金カード */
-    .outcome-grid {
-      gap: 20px !important;
-    }
-    .outcome-grid article {
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      padding: 24px 22px !important;
-    }
-    .plan-badge-wrap {
-      min-height: 28px;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-    }
-    .plan-badge {
-      display: inline-block;
-      background: #8c6d2e;
-      color: #ffffff !important;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 4px;
-      letter-spacing: 0.04em;
-      line-height: 1.2;
-    }
-    .plan-sub-label {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #6b6e75;
-      letter-spacing: 0.06em;
-    }
-    .plan-step-title {
-      display: block;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #8c6d2e;
-      margin-bottom: 6px;
-      line-height: 1.4;
-    }
-    .plan-price-note {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #55585e;
-      margin-bottom: 4px;
-      line-height: 1.3;
-    }
-    .outcome-grid h3 {
-      font-size: 1.5rem;
-      line-height: 1.25;
-      margin: 0 0 12px 0;
-      color: #191b1f;
-    }
-    .outcome-grid h3 small {
-      display: inline-block;
-      font-size: 0.56em;
-      font-weight: 500;
-      color: #444;
-      margin-left: 4px;
-    }
-    .plan-action-slot {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px dashed rgba(25, 27, 31, 0.16);
-    }
-    .plan-action-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 10px 14px;
-      background: #191b1f;
-      color: #f3d28b !important;
-      font-size: 0.84rem;
-      font-weight: 700;
-      border-radius: 6px;
-      text-decoration: none;
-      border: 1px solid #8c6d2e;
-      transition: opacity 0.2s ease;
-    }
-    .plan-action-btn:hover {
-      opacity: 0.88;
-    }
-
-    /* カテゴリー別制作実績カード（同一ドメインiframeライブプレビュー方式） */
-    .works-category {
-      margin-top: 40px;
-    }
-    .works-category-title {
-      font-size: 1.12rem;
-      border-left: 4px solid #8c6d2e;
-      padding-left: 12px;
-      margin-bottom: 16px;
-      color: #191b1f;
-    }
-    .works-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-      gap: 18px;
-    }
-    .work-card {
-      background: #ffffff;
-      border: 1px solid rgba(25, 27, 31, 0.16);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .work-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-    }
-    .live-preview-box {
-      display: block;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #191b1f;
-      position: relative;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(25, 27, 31, 0.12);
-      text-decoration: none;
-    }
-    .live-preview-box iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 420px;
-      height: 420px;
-      border: 0;
-      transform-origin: 0 0;
-      pointer-events: none;
-      background: #ffffff;
-    }
-    .live-preview-box.desktop-view iframe {
-      width: 1024px;
-      height: 1024px;
-    }
-    .live-preview-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      background: transparent;
-      transition: background 0.2s ease;
-    }
-    .work-card:hover .live-preview-overlay {
-      background: rgba(140, 109, 46, 0.08);
-    }
-    .work-card-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-    }
-    .work-card .work-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #8c6d2e;
-      margin-bottom: 4px;
-    }
-    .work-card h4 {
-      font-size: 1.02rem;
-      margin: 0 0 8px 0;
-      color: #191b1f;
-    }
-    .work-card p {
-      font-size: 0.86rem;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
       line-height: 1.6;
-      margin: 0 0 14px 0;
-      color: #44474e;
+      padding-bottom: 80px;
     }
-    .work-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 10px 14px;
-      background: #191b1f;
-      color: #f3d28b !important;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border-radius: 6px;
-      text-decoration: none;
-      border: 1px solid #8c6d2e;
-      transition: opacity 0.2s ease;
-      cursor: pointer;
-    }
-    .work-btn:hover {
-      opacity: 0.88;
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      min-height: 100vh;
+      box-shadow: 0 0 40px rgba(0,0,0,0.08);
     }
 
-    /* プロフィール肩書きボックス＆画像 */
-    .profile-role-box {
-      background: #faf8f3;
-      border-left: 4px solid #8c6d2e;
-      padding: 14px 16px;
-      margin: 16px 0;
-      border-radius: 0 8px 8px 0;
-    }
-    .profile-role-box strong {
-      display: block;
-      font-size: 1.12rem;
-      color: #191b1f;
-      margin-bottom: 4px;
-    }
-    .profile-role-box span {
-      display: block;
-      font-size: 0.88rem;
-      color: #8c6d2e;
-      font-weight: 700;
-    }
-    .profile-story {
-      margin-top: 24px !important;
-    }
-    .profile-story img {
-      width: 100% !important;
-      height: auto !important;
-      display: block !important;
-      position: static !important;
-      opacity: 1 !important;
-    }
-
-    /* 活動日誌リアルタイム枠（高さ固定スライダー＋タイルグリッド＋クリックでA5判拡大モーダル） */
-    #blog .section-head h2 {
-      font-size: clamp(1.35rem, 2.4vw, 1.95rem) !important;
-      line-height: 1.35 !important;
-    }
-    .firebase-feed-slot {
-      margin-top: 24px;
-      padding: 20px;
-      background: #ffffff;
-      border: 1px solid #8c6d2e;
-      border-radius: 10px;
-    }
-    .journals-scroll-box {
-      max-height: 360px;
-      overflow-y: scroll;
-      padding: 6px 12px 6px 2px;
-      margin-top: 10px;
-      border-top: 1px dashed rgba(140, 109, 46, 0.35);
-      border-bottom: 1px dashed rgba(140, 109, 46, 0.35);
-      scrollbar-width: thin;
-      scrollbar-color: #8c6d2e #efeae0;
-    }
-    .journals-scroll-box::-webkit-scrollbar {
-      width: 10px;
-    }
-    .journals-scroll-box::-webkit-scrollbar-track {
-      background: #efeae0;
-      border-radius: 6px;
-    }
-    .journals-scroll-box::-webkit-scrollbar-thumb {
-      background: #8c6d2e;
-      border-radius: 6px;
-      border: 2px solid #efeae0;
-    }
-    .journals-scroll-box::-webkit-scrollbar-thumb:hover {
-      background: #6e531f;
-    }
-    .journals-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-    .journal-entry-card {
-      background: #faf8f3;
-      border: 1px solid rgba(140, 109, 46, 0.32);
-      border-top: 3px solid #8c6d2e;
-      border-radius: 8px;
-      padding: 15px 16px;
+    /* ① ヘッダー：写真がドーンと入るヒーロービュー */
+    .hero-header {
+      position: relative;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.3) 0%, rgba(15, 23, 42, 0.85) 100%),
+                  url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80') center/cover no-repeat;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      justify-content: flex-end;
+      padding: 24px 20px;
+      color: #ffffff;
     }
-    .journal-entry-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(140, 109, 46, 0.16);
-      border-color: #8c6d2e;
-    }
-    .journal-entry-card h4 {
-      margin: 0 0 6px 0;
-      font-size: 0.96rem;
-      line-height: 1.45;
-      color: #191b1f;
-    }
-    .journal-entry-card time {
-      display: block;
-      font-size: 0.74rem;
-      color: #8c6d2e;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .journal-entry-card p.journal-body {
-      margin: 0;
-      font-size: 0.85rem;
-      line-height: 1.65;
-      color: #333;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .journal-toggle-btn {
-      margin-top: 10px;
+    .hero-badge {
       align-self: flex-start;
-      background: #ffffff;
-      color: #8c6d2e;
-      border: 1px solid #8c6d2e;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.76rem;
+      background: rgba(217, 119, 6, 0.9);
+      color: #fff;
+      font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .journal-entry-card:hover .journal-toggle-btn,
-    .journal-toggle-btn:hover {
-      background: #8c6d2e;
-      color: #ffffff;
-    }
-
-    /* ▼ クリック時にポワンと広がるA5判〜ハガキサイズの読書モーダル（スマホ最適化版） ▼ */
-    .journal-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 9, 20, 0.78);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .journal-modal-overlay.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .journal-modal-paper {
-      background: #fffdf9;
-      color: #191b1f;
-      width: 100%;
-      max-width: 640px;
-      max-height: 88vh;
-      border-radius: 16px;
-      border: 2px solid #8c6d2e;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      transform: scale(0.85);
-      opacity: 0;
-      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
-    }
-    .journal-modal-overlay.is-open .journal-modal-paper {
-      transform: scale(1);
-      opacity: 1;
-    }
-    .journal-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 20px 22px 16px;
-      border-bottom: 1px solid rgba(140, 109, 46, 0.3);
-      background: #faf6ed;
-      flex-shrink: 0;
-    }
-    .journal-modal-date {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #8c6d2e;
-      margin-bottom: 4px;
-    }
-    .journal-modal-title {
-      font-size: 1.22rem;
-      font-weight: 700;
-      line-height: 1.45;
-      color: #191b1f;
-      margin: 0;
-    }
-    .journal-modal-close {
-      flex: none;
-      background: #191b1f;
-      border: 1px solid #8c6d2e;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #f3d28b;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity 0.2s ease;
-    }
-    .journal-modal-close:hover {
-      opacity: 0.85;
-    }
-    .journal-modal-body {
-      padding: 22px 24px 28px;
-      font-size: 1.05rem;
-      line-height: 1.9;
-      color: #1f2937;
-      white-space: pre-wrap;
-      word-break: break-word;
-      flex: 1 0 auto;
-    }
-    .journal-modal-footer {
-      padding: 14px 22px 20px;
-      border-top: 1px solid rgba(140, 109, 46, 0.22);
-      background: #faf6ed;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .journal-modal-close-bottom {
-      background: #8c6d2e;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 11px 32px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      max-width: 280px;
-    }
-
-    @media (max-width: 768px) {
-      .journal-modal-overlay {
-        padding: 8px;
-      }
-      .journal-modal-paper {
-        max-width: 100%;
-        height: 92dvh;
-        max-height: 92dvh;
-        border-radius: 12px;
-      }
-      .journal-modal-header {
-        padding: 16px 16px 12px;
-      }
-      .journal-modal-title {
-        font-size: 1.12rem;
-        line-height: 1.4;
-      }
-      .journal-modal-body {
-        padding: 18px 16px 24px;
-        font-size: 1.06rem;
-        line-height: 1.85;
-      }
-    }
-
-    /* お問い合わせ・会員室（見出し1行固定＆会員室ボックス） */
-    #contact h2 {
-      font-size: clamp(1.35rem, 2.3vw, 1.95rem) !important;
-      white-space: nowrap !important;
-      line-height: 1.3 !important;
-    }
-    @media (max-width: 360px) {
-      #contact h2 {
-        font-size: 1.2rem !important;
-      }
-    }
-    .tel-box {
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(25, 27, 31, 0.14);
-    }
-    .btn-tel {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 15px 18px;
-      background: #191b1f;
-      color: #f3d28b !important;
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      border-radius: 8px;
-      text-decoration: none;
-      border: 1px solid #8c6d2e;
-    }
-    .btn-tel:hover {
-      opacity: 0.9;
-    }
-    .member-room-box {
-      margin-top: 20px;
-      padding: 20px;
-      background: #191b1f;
-      color: #ffffff;
-      border-radius: 10px;
-      border: 1px solid #8c6d2e;
-    }
-    .member-room-box h3 {
-      font-size: 1.05rem;
-      color: #f3d28b;
-      margin: 0 0 8px 0;
-    }
-    .member-room-box p {
-      font-size: 0.86rem;
-      color: #e5e2dc;
-      margin: 0 0 14px 0;
-      line-height: 1.65;
-    }
-    .mr-signup-guide {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px dashed rgba(243, 210, 139, 0.35);
-    }
-    .mr-signup-badge {
-      display: inline-block;
-      background: rgba(243, 210, 139, 0.16);
-      color: #f3d28b;
-      border: 1px solid rgba(243, 210, 139, 0.5);
-      font-size: 0.74rem;
-      font-weight: 700;
+      letter-spacing: 1px;
       padding: 3px 10px;
       border-radius: 4px;
       margin-bottom: 8px;
     }
-    .mr-signup-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin: 0 0 6px 0;
-      line-height: 1.45;
-    }
-    .mr-signup-price {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #f3d28b;
-      margin: 0 0 8px 0;
-    }
-    .mr-signup-price small {
-      font-size: 0.76rem;
-      font-weight: 500;
-      color: #cbd5e1;
-      margin-left: 4px;
-    }
-    .mr-benefit-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 14px 0;
-    }
-    .mr-benefit-list li {
-      font-size: 0.83rem;
-      line-height: 1.6;
-      color: #f1f5f9;
-      padding: 5px 0 5px 1.4em;
-      position: relative;
-    }
-    .mr-benefit-list li::before {
-      content: "✓";
-      position: absolute;
-      left: 0;
-      color: #f3d28b;
-      font-weight: 700;
-    }
-    .mr-benefit-list li strong {
-      color: #f3d28b;
-    }
-    .mr-join-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 12px 14px;
-      background: linear-gradient(135deg, #f3d06b, #c89d28);
-      color: #090d16 !important;
-      font-size: 0.9rem;
+    .hero-title {
+      font-size: 26px;
       font-weight: 900;
-      border-radius: 6px;
-      text-decoration: none;
-      border: 1px solid #f3d28b;
-      transition: opacity 0.2s ease;
-    }
-    .mr-join-btn:hover {
-      opacity: 0.9;
-    }
-    .mr-signup-note {
-      display: block;
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
-    .member-room-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 560px) {
-      .member-room-links {
-        grid-template-columns: 1fr;
-      }
-    }
-    .member-room-btn {
-      display: block;
-      text-align: center;
-      padding: 11px 12px;
-      background: #8c6d2e;
-      color: #ffffff !important;
-      font-weight: 700;
-      font-size: 0.85rem;
-      border-radius: 6px;
-      text-decoration: none;
-    }
-    .member-room-btn.outline {
-      background: transparent;
-      border: 1px solid #f3d28b;
-      color: #f3d28b !important;
-    }
-    .member-room-btn.fcl-featured {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, #f3d06b, #c89d28);
-      color: #090d16 !important;
-      border: 1px solid #f3d28b;
-      font-weight: 900;
-      padding: 12px 14px;
-    }
-    .mr-fallback-area {
-      width: 100%;
-      min-height: 76px;
-      margin-top: 8px;
-      background: #020617;
-      color: #f8fafc;
-      border: 1px solid #f3d28b;
-      border-radius: 6px;
-      padding: 8px;
-      font-size: 0.78rem;
-    }
-
-    /* ▼ 小田原青色申告会「青色十色（あおいろといろ）」の自然なご案内カード ▼ */
-    .aoiro-banner-wrap {
-      margin-top: 28px;
-    }
-    .aoiro-info-card {
-      background: #faf8f3;
-      border: 1px solid rgba(140, 109, 46, 0.42);
-      border-left: 5px solid #8c6d2e;
-      border-radius: 10px;
-      padding: 20px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
-    }
-    .aoiro-info-text {
-      flex: 1 1 320px;
-    }
-    .aoiro-info-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #8c6d2e;
-      letter-spacing: 0.04em;
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
       margin-bottom: 4px;
     }
-    .aoiro-info-card h4 {
-      margin: 0 0 6px 0;
-      font-size: 1.02rem;
-      line-height: 1.45;
-      color: #191b1f;
+    .hero-catch {
+      font-size: 13px;
+      color: #e2e8f0;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
     }
-    .aoiro-info-card p {
-      margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.7;
-      color: #44474e;
+
+    /* ② アクションボタン */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      padding: 16px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
     }
-    .aoiro-link-btn {
-      flex: 0 0 auto;
-      display: inline-block;
-      text-align: center;
-      padding: 12px 22px;
-      background: #8c6d2e;
-      color: #ffffff !important;
-      font-size: 0.86rem;
-      font-weight: 700;
-      border-radius: 6px;
-      text-decoration: none;
-      transition: opacity 0.2s ease;
-    }
-    @media (max-width: 640px) {
-      .aoiro-link-btn {
-        width: 100%;
-      }
-    }
-    .aoiro-link-btn:hover {
-      opacity: 0.9;
-    }
-    .bookmark-tiny-note {
-      margin: 14px 0 0 0;
-      text-align: center;
-      font-size: 0.8rem;
-      color: #55585e;
-    }
-  
-    /* メンバーシップLPへの大型誘導バナー */
-    .membership-hero-btn {
-      background: linear-gradient(135deg, #f3d06b, #c89d28) !important;
-      color: #090d16 !important;
-      border: 1px solid #f3d28b !important;
-      font-weight: 900 !important;
-    }
-    .membership-spotlight-wrap {
-      margin-top: 34px;
-      background: linear-gradient(135deg, #0b1120 0%, #16213a 100%);
-      border: 2px solid #8c6d2e;
-      border-radius: 14px;
-      padding: 28px 26px;
-      color: #ffffff;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    .btn-act {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      transition: all 0.2s;
     }
-    .membership-spotlight-text {
-      flex: 1 1 420px;
-    }
-    .membership-spotlight-badge {
-      display: inline-block;
-      background: rgba(243, 210, 139, 0.18);
-      border: 1px solid #f3d28b;
-      color: #f3d28b;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .membership-spotlight-text h3 {
-      font-size: clamp(1.22rem, 2.2vw, 1.62rem);
-      line-height: 1.4;
+    /* 電話ボタン */
+    .btn-call {
+      background: var(--accent-call);
       color: #ffffff;
-      margin: 0 0 10px 0;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
     }
-    .membership-spotlight-text h3 em {
-      font-style: normal;
-      color: #f3d28b;
+    .btn-call span.icon { color: #f59e0b; font-size: 16px; }
+
+    /* 地図ボタン */
+    .btn-map {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      box-shadow: var(--shadow-sm);
     }
-    .membership-spotlight-text p {
-      font-size: 0.9rem;
-      line-height: 1.75;
-      color: #e2e8f0;
-      margin: 0;
+    .btn-map span.icon { color: #ef4444; font-size: 16px; }
+
+    /* セクション共通 */
+    .section {
+      padding: 24px 20px;
+      border-bottom: 1px solid #f8fafc;
     }
-    .membership-spotlight-cta {
-      flex: 0 0 auto;
+    .sec-head {
       display: flex;
-      flex-direction: column;
       align-items: center;
       gap: 8px;
-      min-width: 260px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 680px) {
-      .membership-spotlight-cta {
-        width: 100%;
-      }
+    .sec-mark {
+      width: 4px;
+      height: 18px;
+      background: var(--primary-gold);
+      border-radius: 2px;
     }
-    .membership-spotlight-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 15px 24px;
-      background: linear-gradient(135deg, #f3d06b, #c89d28);
-      color: #090d16 !important;
-      font-size: 0.98rem;
-      font-weight: 900;
-      border-radius: 8px;
-      text-decoration: none;
-      border: 1px solid #f3d28b;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .membership-spotlight-btn:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-    .membership-spotlight-sub {
-      font-size: 0.78rem;
-      color: #f3d28b;
-      font-weight: 700;
+    .sec-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
     }
 
-  
-    /* クイック情報直下の「メンバーシップ会員（月額2,980円）」大型バナー */
-    .top-membership-banner-sec {
-      padding: 28px 0;
-      background: #f6f3ec;
-      border-bottom: 1px solid rgba(140, 109, 46, 0.25);
+    /* こだわり */
+    .about-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
     }
-    .top-membership-box {
-      background: linear-gradient(135deg, #090e1a 0%, #16223c 100%);
-      border: 2px solid #8c6d2e;
-      border-radius: 14px;
-      padding: 26px 28px;
-      color: #ffffff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
+    .about-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
     }
-    .top-membership-main {
-      flex: 1 1 420px;
-    }
-    .top-membership-title {
-      font-size: clamp(1.35rem, 2.6vw, 1.95rem);
-      font-weight: 900;
-      color: #f3d28b;
-      margin: 0 0 8px 0;
-      line-height: 1.3;
-    }
-    .top-membership-sub {
-      font-size: 0.94rem;
-      color: #f1f5f9;
-      margin: 0;
+    .about-body {
+      padding: 16px;
+      font-size: 14px;
+      color: #334155;
       line-height: 1.7;
     }
-    .top-membership-cta {
-      flex: 0 0 auto;
-      min-width: 240px;
+
+    /* おすすめメニュー */
+    .menu-card {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px dashed #e2e8f0;
     }
-    @media (max-width: 680px) {
-      .top-membership-box {
-        padding: 22px 18px;
-      }
-      .top-membership-cta {
-        width: 100%;
-      }
+    .menu-card:last-child { border-bottom: none; }
+    .menu-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #e2e8f0;
     }
-    .top-membership-btn {
-      display: block;
-      width: 100%;
+    .menu-info { flex: 1; }
+    .menu-name { font-size: 15px; font-weight: 800; color: #1e293b; margin-bottom: 2px; }
+    .menu-desc { font-size: 12px; color: var(--text-sub); line-height: 1.4; margin-bottom: 4px; }
+    .menu-price { font-size: 16px; font-weight: 900; color: #b45309; }
+
+    /* 店舗情報 */
+    .info-list {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+    }
+    .info-row {
+      display: flex;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-lbl { width: 80px; color: var(--text-sub); font-weight: 700; flex-shrink: 0; }
+    .info-val { color: var(--text-main); font-weight: 500; }
+
+    /* フッター */
+    .footer {
       text-align: center;
-      padding: 15px 24px;
-      background: linear-gradient(135deg, #f3d06b, #c89d28);
-      color: #090d16 !important;
-      font-size: 1rem;
+      font-size: 11px;
+      color: var(--text-sub);
+      padding: 24px 20px;
+      background: #f8fafc;
+    }
+
+    /* 下部固定ボタン */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+    .sticky-btn {
+      width: 100%;
+      max-width: 400px;
+      background: var(--accent-gold-btn);
+      color: #ffffff;
+      text-align: center;
+      padding: 14px;
+      border-radius: 30px;
+      font-size: 16px;
       font-weight: 900;
-      border-radius: 8px;
+      letter-spacing: 0.5px;
       text-decoration: none;
-      border: 1px solid #f3d28b;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .top-membership-btn:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-
-  
-    /* 会員室入口の訴求強化（作業効率化・中身予告・クリック誘導） */
-    .mr-dramatic-hook {
-      background: rgba(243, 210, 139, 0.12);
-      border-left: 4px solid #f3d28b;
-      border-radius: 0 8px 8px 0;
-      padding: 12px 14px;
-      margin: 12px 0 14px 0;
-    }
-    .mr-dramatic-hook strong {
-      display: block;
-      font-size: 0.94rem;
-      color: #f3d28b;
-      line-height: 1.5;
-      margin-bottom: 4px;
-    }
-    .mr-dramatic-hook span {
-      display: block;
-      font-size: 0.82rem;
-      color: #f1f5f9;
-      line-height: 1.65;
-    }
-    .mr-preview-cta-guide {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(243, 210, 139, 0.45);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.84rem;
-      line-height: 1.65;
-      color: #f8fafc;
-    }
-    .mr-preview-cta-guide strong {
-      color: #f3d28b;
-    }
-
   </style>
-<style id="r2-small-fixes">button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #f3d28b;outline-offset:3px} .card-grid>*{min-width:0} @media(max-width:420px){.card-grid{grid-template-columns:1fr}}</style>
-<style id="sp-header-fit">
-  @media (max-width: 600px) {
-    .site-header .header-inner { gap: 8px !important; }
-    .site-header .brand-logo { width: 120px !important; height: auto !important; }
-    .site-header .font-size-btn { padding: 5px 9px !important; font-size: 0.72rem !important; }
-    .site-header .menu-toggle { flex-shrink: 0 !important; }
-  }
-  @media (max-width: 400px) {
-    .site-header .header-inner { gap: 6px !important; }
-    .site-header .brand-logo { width: 104px !important; }
-    .site-header .font-size-btn { padding: 4px 7px !important; font-size: 0.66rem !important; }
-  }
-  @media (max-width: 480px) {
-    .quick-info-grid strong,
-    .quick-info-grid strong .nw { white-space: normal !important; overflow-wrap: anywhere; }
-  }
-  body.menu-open .site-header {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-</style>
-<style id="sp-hero-tone">
-  @media (max-width: 700px) {
-    .hero .hero-visual {
-      background-position: 44% center !important;
-      background-image:
-        linear-gradient(rgba(4, 8, 18, 0.30), rgba(4, 8, 18, 0.30)),
-        url("corporate-reference.png") !important;
-    }
-    .hero .hero-inner h1 em { color: #f0d195 !important; }
-    .hero .hero-inner h1 { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85) !important; }
-  }
-  @media (max-width: 960px) {
-    body:not(.menu-open) .site-header:not(.is-scrolled) .menu-toggle {
-      border-color: #b8a989 !important;
-      background: #ffffff !important;
-      color: #1d2738 !important;
-    }
-  }
-</style>
-<style id="sp-contact-fit">
-  .contact-grid > *, .contact-grid form, .member-room-box, .contact-link-panel { min-width: 0 !important; max-width: 100% !important; }
-  .contact input, .contact textarea, .contact select, .member-room-box input { max-width: 100% !important; box-sizing: border-box; }
-  .contact h2, .contact h3, .contact p, .member-room-box * { overflow-wrap: anywhere; }
-</style>
-<style id="pc-size-fit">
-  /* パソコン表示：上のメニューを画面内に収め、見出しを少し小さくする */
-  @media (min-width: 961px) {
-    .site-header .header-inner { width: 100% !important; max-width: 1180px !important; margin: 0 auto !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; gap: 10px !important; }
-    .site-header .brand-logo { width: 140px !important; height: auto !important; }
-    .site-header .nav { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: wrap !important; justify-content: center !important; gap: 4px 12px !important; }
-    .site-header .nav a { font-size: 0.78rem !important; }
-    .site-header .font-size-btn { flex-shrink: 0 !important; font-size: 0.76rem !important; padding: 5px 10px !important; }
-    .hero .hero-inner h1 { font-size: clamp(1.7rem, 3vw, 2.6rem) !important; line-height: 1.5 !important; }
-    .hero .hero-inner p { font-size: 1rem !important; }
-  }
-</style>
 </head>
 <body>
-  <header class="site-header" id="header">
-    <div class="container header-inner">
-      <a class="logo" href="#top">
-        <img class="brand-logo" src="AIGON_LAB_logo_gold.png" alt="AIGON.LAB" width="190" height="56">
-      </a>
-      <nav class="nav" data-nav aria-label="ページ内メニュー">
-        <a href="#service">事業内容・サービス</a>
-        <a href="membership.html">メンバーシップ</a>
-        <a href="#works">制作実績・サンプル</a>
-        <a href="#profile">プロフィール・資格</a>
-        <a href="#blog">活動日誌・ブログ</a>
-        <a href="#contact">お問い合わせ・会員室</a>
-      </nav>
-      <button type="button" class="font-size-btn" id="fontSizeToggle" aria-pressed="false">文字サイズ：標準</button>
-      <button class="menu-toggle" type="button" data-menu-toggle aria-label="メニューを開閉" aria-expanded="false"><span></span></button>
-    </div>
+
+<div class="container">
+
+  <!-- ① ヘッダー看板 -->
+  <header class="hero-header">
+    <span class="hero-badge">小田原・箱根口</span>
+    <h1 class="hero-title">炭火割烹 芳翠</h1>
+    <p class="hero-catch">相模湾の地魚と厳選和牛を、極上の炭火焼きで</p>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero-visual" aria-hidden="true"></div>
-      <canvas id="cosmic-hero" class="cosmic-canvas" aria-hidden="true"></canvas>
-      <div class="container hero-inner">
-        <p class="eyebrow">単なるWebデザイナーやITエンジニアの枠を超えた実戦プロデュース</p>
-        <h1>商売の現場を知るプロデューサーが、<br><em>時間と心の余裕を生む仕組みを設計します。</em></h1>
-        <p>AIがコードを書く時代だからこそ、勝負を決めるのは「現場の設計図」です。<br>30年以上の店舗経営・空間設計の実績と最新AIを掛け合わせ、個人事業主・小規模企業の皆様に伴走します。</p>
-        <div class="actions">
-          <a class="btn primary" href="#service">事業内容・サービスを見る</a>
-          <a class="btn membership-hero-btn" href="membership.html">✨ AI実践メンバーシップを見る</a>
-          <a class="btn secondary" href="#contact">お問い合わせ・お電話予約</a>
-        </div>
-      </div>
-    </section>
-
-    <aside class="quick-info">
-      <div class="container quick-info-grid">
-        <div><span>EXPERIENCE</span><strong><span class="nw">商売と経営に</span><span class="nw">30年以上の実績</span></strong></div>
-        <div><span>FIELD</span><strong><span class="nw">飲食・小売店舗</span><span class="nw">累計売上2億円</span></strong></div>
-        <div><span>AI CERTIFICATIONS</span><strong><span class="nw">公式AI認定資格</span><span class="nw">5種保有</span></strong></div>
-        <div><span>SUPPORT</span><strong><span class="nw">ご相談は</span><span class="nw">予約制で承ります</span></strong></div>
-      </div>
-    </aside>
-
-    <!-- メンバーシップ会員（上部に配置・スクロール不要でアクセス可能） -->
-    <section class="top-membership-banner-sec" id="top-membership" aria-label="メンバーシップ会員案内">
-      <div class="container">
-        <div class="top-membership-box">
-          <div class="top-membership-main">
-            <h2 class="top-membership-title">メンバーシップ会員　月額 2,980円</h2>
-            <p class="top-membership-sub"><strong>【会員限定特典】</strong>POP・名刺作成、インボイス帳票、利益試算、コピペ用プロンプト、個別相談ボード「フェローチャットリンク（FCL）」が使い放題！事務・集客の手間と外注費をまとめて減らせます。</p>
-          </div>
-          <div class="top-membership-cta">
-            <a class="top-membership-btn" href="membership.html">メンバーシップ案内・申込へ →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- 事業内容・サービス -->
-    <section class="section alt outcomes" id="service">
-      <div class="container">
-        <p class="eyebrow">SERVICES</p>
-        <h2 class="outcomes-title">事業内容・サービスと、<br><span>目的・規模に合わせて選べる料金プラン。</span></h2>
-        <div class="outcome-grid">
-          <article>
-            <div>
-              <div class="plan-badge-wrap"><span class="plan-badge">会員様・期間限定特別価格</span></div>
-              <div class="plan-step-title">01 / QRコード名刺 ＋ スマホ専用1枚サイト</div>
-              <div class="plan-price-note">通常価格 29,800円〜39,800円 のところ</div>
-              <h3>特別価格 19,800円<small>（税込）</small></h3>
-              <p>紙の名刺とスマホ専用Web窓口を一体設計（ドゥミ・プレポル仕様）。高額な制作費や無駄な固定費を抑え、24時間自動で案内と集客・電話予約を担う実用パッケージです。</p>
-            </div>
-            <div class="plan-action-slot" id="stripe-slot-entry">
-              <a class="plan-action-btn" href="#contact">このプランを申し込む・相談する →</a>
-            </div>
-          </article>
-          <article>
-            <div>
-              <div class="plan-badge-wrap"><span class="plan-sub-label">STANDARD PLAN</span></div>
-              <div class="plan-step-title">02 / 業種別オリジナル1枚サイト</div>
-              <div class="plan-price-note">設計・デザイン個別調整モデル</div>
-              <h3>39,800円〜99,800円<small>（税込）</small></h3>
-              <p>お店の品格や業種（飲食・専門サービス・地域密着ビジネス）に合わせて、配色・接客動線・予約導線までオリジナルで作り込む1枚完結型の本格スマホ＆PC対応サイトです。</p>
-            </div>
-            <div class="plan-action-slot">
-              <a class="plan-action-btn" href="#contact">業種別の設計を相談する →</a>
-            </div>
-          </article>
-          <article>
-            <div>
-              <div class="plan-badge-wrap"><span class="plan-sub-label">PROFESSIONAL PLAN</span></div>
-              <div class="plan-step-title">03 / 本格ホームページ・独自機能構築</div>
-              <div class="plan-price-note">複数ページ・計算ツール搭載モデル</div>
-              <h3>150,000円〜<small>（要お見積り）</small></h3>
-              <p>複数ページ構成、部品組み上げ設計、採用・お知らせページ完備、さらに「照度・電気代シミュレーター」などの独自計算ツールを搭載するフルオーダーメイド構築です。</p>
-            </div>
-            <div class="plan-action-slot">
-              <a class="plan-action-btn" href="#contact">お見積り・構成を相談する →</a>
-            </div>
-          </article>
-          <article>
-            <div>
-              <div class="plan-badge-wrap"><span class="plan-sub-label">MEMBERSHIP PLAN</span></div>
-              <div class="plan-step-title">04 / 安心保守 ＋ AI実践メンバーシップ使い放題</div>
-              <div class="plan-price-note">会員様専用ルーム・実務ツール＆プロンプト使い放題</div>
-              <h3>月額 2,980円<small>（税込・1日約99円）</small></h3>
-              <p>サイトの更新保守・検索点検に加え、会員様専用ルーム内の「厳選AIプロンプト集」「AI業務ツール倉庫」「フェローチャットリンク」のすべてをご利用いただけます。</p>
-            </div>
-            <div class="plan-action-slot" id="stripe-slot-member">
-              <a class="plan-action-btn" href="membership.html">メンバーシップ詳細・お申し込みへ →</a>
-            </div>
-          </article>
-        </div>
-        <div class="membership-spotlight-wrap">
-          <div class="membership-spotlight-text">
-            <span class="membership-spotlight-badge">✨ 個人事業主・小規模店舗向け｜実務アプリ＆相談ボード使い放題</span>
-            <h3>POP作成・見積書・利益試算・フェローチャットリンクまで<br><em>現場でそのまま使える「AI実践メンバーシップ」</em></h3>
-            <p><strong>【会員限定・使い放題】</strong>外注や高いソフトを毎月頼まなくても、POP作成・見積書・利益計算・文章作成・仲間との相談がこれひとつに集約。月額 2,980円（税込）・いつでも解約可能です。</p>
-          </div>
-          <div class="membership-spotlight-cta">
-            <a class="membership-spotlight-btn" href="membership.html">メンバーシップの中身・使い方を見る →</a>
-            <span class="membership-spotlight-sub">※実務ツール画面・プロンプト実例・申込フォームはこちら</span>
-          </div>
-        </div>
-        <p class="outcome-foot">「自分の業種ならどのプランが合うか？」も、ご相談時に画面をお見せしながら正直にお伝えします。無理な営業は一切いたしません。</p>
-      </div>
-    </section>
-
-    <!-- 現場主義のAI活用 -->
-    <div id="ai-field-wrap">
-      <div class="container">
-        <p class="eyebrow">PRACTICAL AI FOR BUSINESS</p>
-        <h2>「いい仕事をしているのに伝わらない」を、<br>AIと設計の力で変えていく。</h2>
-        <p class="ai-field-lead">難しいIT用語を覚える必要はありません。30年以上の商売の現場経験をもとに、あなたの店や会社に「本当に利益と時間の余裕を残すAIの使い方」だけを一緒に組み上げます。</p>
-
-        <figure class="ai-field-photo-box">
-          <img src="ai-work-scene.png" alt="お店で画面を見ながら楽しくAIを学び活用するイメージ">
-          <figcaption>画面を一緒に見ながら、現場に合う使い方を楽しく実践します</figcaption>
-        </figure>
-
-        <div class="ai-field-cards">
-          <article class="ai-field-card">
-            <span>01 / 紙切れ名刺の卒業</span>
-            <h3>渡した名刺を「24時間働く営業マン」に変える</h3>
-            <p>QRコードからスマホ専用ページへ直結。帰り道の電車の中でメニュー・実績・予約電話まで迷わず進める導線を作ります。</p>
-          </article>
-          <article class="ai-field-card">
-            <span>02 / 選ばれる理由の言語化</span>
-            <h3>他店と比べられず「あなたにお願いしたい」と言われる文章へ</h3>
-            <p>自分では当たり前だと思っている職人のこだわりや強みを引き出し、お客様の心に刺さる言葉に整えます。</p>
-          </article>
-          <article class="ai-field-card">
-            <span>03 / 事務時間の短縮</span>
-            <h3>見積もり・お礼状・SNS発信の時間を半分以下に削る</h3>
-            <p>閉店後や休日にパソコンの前で悩む時間をなくし、本業の仕込みや接客、家族との時間を取り戻します。</p>
-          </article>
-          <article class="ai-field-card">
-            <span>04 / Googleマップ・検索対策</span>
-            <h3>地域で探している見込み客に「一番に見つけてもらう」</h3>
-            <p>高額な広告費をかけ続けなくても、地元でサービスを探しているお客様から自然に見つかる土台を整えます。</p>
-          </article>
-          <article class="ai-field-card">
-            <span>05 / 店頭POP・チラシ即戦力</span>
-            <h3>明日の売上に直結する案内・POPをその場で形にする</h3>
-            <p>季節のフェアや新サービスの告知も、AIに丸投げせず「売れる順番・伝わる見出し」で即座に作成できます。</p>
-          </article>
-          <article class="ai-field-card">
-            <span>06 / 自社専用の業務ツール化</span>
-            <h3>原価計算や顧客対応を、現場専用の「仕組み」にする</h3>
-            <p>エクセルや紙のメモで煩雑になっていた作業を、スマホやパソコンで誰でも使えるシンプルな専用ツールに置き換えます。</p>
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <!-- 制作実績・サンプル（ロリポップ集約・全カードHP画面ライブプレビュー表示） -->
-    <section class="section alt association" id="works">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">WORKS &amp; SAMPLES</p>
-            <h2><span class="nw">制作実績・サンプル</span></h2>
-          </div>
-          <p>実際の店舗・企業様向けに構築したスマホ専用サイトや、業種別シミュレーターの稼働サンプルをご覧いただけます。カードを押すと本番サイトが開きます。</p>
-        </div>
-
-        <!-- カテゴリーA -->
-        <div class="works-category">
-          <h3 class="works-category-title">A. スマホ専用1枚サイト・QR名刺連携（会員様限定 19,800円モデル実例）</h3>
-          <div class="works-cards">
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/odawara-housui/index.html" target="_blank" rel="noopener noreferrer" aria-label="炭火割烹 芳翠 様のトップ画面プレビュー">
-                <iframe src="samples/odawara-housui/index.html" title="炭火割烹 芳翠 様" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">本番稼働中・和食店舗</span>
-                  <h4>炭火割烹 芳翠 様</h4>
-                  <p>名刺のQRコードからスマホで開いた瞬間に、お店の品格・お品書き・地図・ワンタップ電話予約まで親指ひとつで完結する実装事例です。</p>
-                </div>
-                <a class="work-btn" href="samples/odawara-housui/index.html" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="https://toretamoo.com/samples/demi-prepol/" target="_blank" rel="noopener noreferrer" aria-label="麺処さくらのトップ画面プレビュー">
-                <iframe src="https://toretamoo.com/samples/demi-prepol/" title="麺処さくら" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">ドゥミ・プレポル実装見本</span>
-                  <h4>麺処さくら（19,800円モデル見本）</h4>
-                  <p>会員様限定19,800円キャンペーン商品の標準モデル。必要な情報を過不足なく1枚に凝縮し、最短納期で公開できる構成です。</p>
-                </div>
-                <a class="work-btn" href="https://toretamoo.com/samples/demi-prepol/" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- カテゴリーB -->
-        <div class="works-category">
-          <h3 class="works-category-title">B. 業種別オリジナル1枚サイト（39,800円〜99,800円モデル）</h3>
-          <div class="works-cards">
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/cafe.html" target="_blank" rel="noopener noreferrer" aria-label="カフェ見本のトップ画面プレビュー">
-                <iframe src="samples/cafe.html" title="カフェ・喫茶店向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・カフェ</span>
-                  <h4>カフェ・喫茶店向け 1枚サイト</h4>
-                  <p>空間の空気感と季節メニューの魅力をスマホ画面で直感的に伝え、来店やテイクアウト予約へ繋げる設計です。</p>
-                </div>
-                <a class="work-btn" href="samples/cafe.html" target="_blank" rel="noopener noreferrer">カフェ見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/french.html" target="_blank" rel="noopener noreferrer" aria-label="フレンチ見本のトップ画面プレビュー">
-                <iframe src="samples/french.html" title="フレンチレストラン向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・フレンチ</span>
-                  <h4>フレンチレストラン向け 1枚サイト</h4>
-                  <p>記念日やコース料理の特別感を損なわない上質な配色と、事前予約・アクセス案内をスムーズに行える構成です。</p>
-                </div>
-                <a class="work-btn" href="samples/french.html" target="_blank" rel="noopener noreferrer">フレンチ見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/izakaya.html" target="_blank" rel="noopener noreferrer" aria-label="居酒屋見本のトップ画面プレビュー">
-                <iframe src="samples/izakaya.html" title="居酒屋・酒処向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・居酒屋</span>
-                  <h4>居酒屋・酒処向け 1枚サイト</h4>
-                  <p>名物料理・地酒のラインナップ・宴会コース・当日の空席確認電話まで、仕事帰りのスマホ閲覧に最適化したモデルです。</p>
-                </div>
-                <a class="work-btn" href="samples/izakaya.html" target="_blank" rel="noopener noreferrer">居酒屋見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/washoku.html" target="_blank" rel="noopener noreferrer" aria-label="和食見本のトップ画面プレビュー">
-                <iframe src="samples/washoku.html" title="和食・割烹向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・和食</span>
-                  <h4>和食・割烹向け 1枚サイト</h4>
-                  <p>季節の食材や職人の技を落ち着いた和のレイアウトで表現し、接待や会食の予約問い合わせに繋げる構成です。</p>
-                </div>
-                <a class="work-btn" href="samples/washoku.html" target="_blank" rel="noopener noreferrer">和食見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/family.html" target="_blank" rel="noopener noreferrer" aria-label="家族向け見本のトップ画面プレビュー">
-                <iframe src="samples/family.html" title="家族向けレストラン・食堂 1枚サイト" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・ファミリー向け</span>
-                  <h4>家族向けレストラン・食堂 1枚サイト</h4>
-                  <p>お子様連れでも安心な座敷・駐車場情報や人気メニューを分かりやすく掲載し、週末の家族外食に選ばれる設計です。</p>
-                </div>
-                <a class="work-btn" href="samples/family.html" target="_blank" rel="noopener noreferrer">家族向け見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/hakamairi.html" target="_blank" rel="noopener noreferrer" aria-label="縁一寸木・お墓参り代行のトップ画面プレビュー">
-                <iframe src="samples/hakamairi.html" title="縁一寸木・お墓参り代行 様" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">地域密着・専門サービス向け</span>
-                  <h4>縁一寸木・お墓参り代行 様</h4>
-                  <p>飲食店以外の地域サービス業向けに、信頼感・料金体系・ご依頼の流れを分かりやすく整理したオリジナル1枚サイト見本です。</p>
-                </div>
-                <a class="work-btn" href="samples/hakamairi.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer" aria-label="パーマ専門美容室「美しい髪」のトップ画面プレビュー">
-                <iframe src="samples/utsukushii-kami.html" title="パーマ専門美容室「美しい髪」" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・美容室（パーマ専門）</span>
-                  <h4>パーマ専門美容室「美しい髪」</h4>
-                  <p>風になびく艶髪GIFビジュアル・妖艶な料金メニュー・Googleマップ・電話＆予約フォーム・名刺・QRコードまで1枚にまとめた美容室サイト見本です。</p>
-                </div>
-                <a class="work-btn" href="samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer">美容室見本を開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box desktop-view" href="tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer" aria-label="Esprit Artisan 飲食店専門HPのトップ画面プレビュー">
-                <iframe src="tools/restaurant-hp-sample.html" title="Esprit Artisan（飲食店専門HP制作）" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">業種別サンプル・飲食店専門HP</span>
-                  <h4>Esprit Artisan（飲食店専門ホームページ制作）</h4>
-                  <p>飲食業20年の現場視点で設計した飲食店専門HPサンプル。料理写真スライド、3プラン料金比較表、制作の流れ、クリック拡大ギャラリーを備えています。</p>
-                </div>
-                <a class="work-btn" href="tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer">飲食店HP見本を開く →</a>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- カテゴリーC -->
-        <div class="works-category">
-          <h3 class="works-category-title">C. 本格ホームページ構築・独自シミュレーター搭載（150,000円〜クラス）</h3>
-          <div class="works-cards">
-            <article class="work-card">
-              <a class="live-preview-box desktop-view" href="samples/suzusan-site/index.html" target="_blank" rel="noopener noreferrer" aria-label="株式会社SUZUSAN 様のトップ画面プレビュー">
-                <iframe src="samples/suzusan-site/index.html" title="株式会社SUZUSAN 様" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">本番稼働中・法人サイト＋独自ツール</span>
-                  <h4>株式会社SUZUSAN 様（高天井用LED照明 BWHシリーズ）</h4>
-                  <p>法人コーポレートサイトに加え、訪問者がその場でLED化の目安と電気代削減効果を試算できる「照度計算シミュレーター」を内蔵しています。</p>
-                </div>
-                <a class="work-btn" href="samples/suzusan-site/index.html" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box desktop-view" href="https://toretamoo.com/tenjiHP/" target="_blank" rel="noopener noreferrer" aria-label="飲食店 大将のトップ画面プレビュー">
-                <iframe src="https://toretamoo.com/tenjiHP/" title="飲食店 大将（部品式モデル）" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">部品組み上げ型・飲食店サイト</span>
-                  <h4>飲食店 大将（部品式モデル）</h4>
-                  <p>店舗の成長に合わせて機能やページを柔軟に組み上げられる、本格飲食店ホームページの設計見本です。</p>
-                </div>
-                <a class="work-btn" href="https://toretamoo.com/tenjiHP/" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="samples/kinari/index.html" target="_blank" rel="noopener noreferrer" aria-label="kinariのトップ画面プレビュー">
-                <iframe src="samples/kinari/index.html" title="kinari 複数ページモデル" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">複数ページ完備フルモデル</span>
-                  <h4>kinari（メニュー／採用／パーティー／ニュース完備）</h4>
-                  <p>トップ・お品書き・お知らせ・パーティー案内・採用情報・アクセスの全6ページを備えた本格店舗サイト構成です。</p>
-                </div>
-                <a class="work-btn" href="samples/kinari/index.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
-              </div>
-            </article>
-            <article class="work-card">
-              <a class="live-preview-box" href="https://toretamoo.com/tenjiLP/" target="_blank" rel="noopener noreferrer" aria-label="店舗向け集客診断LPのトップ画面プレビュー">
-                <iframe src="https://toretamoo.com/tenjiLP/" title="店舗向け 集客診断LP" loading="lazy" scrolling="no"></iframe>
-                <span class="live-preview-overlay"></span>
-              </a>
-              <div class="work-card-body">
-                <div>
-                  <span class="work-tag">集客力チェック・診断ランディングページ</span>
-                  <h4>店舗向け 集客診断LP</h4>
-                  <p>飲食店や店舗オーナー様が自店のWeb集客・情報発信の弱点をセルフチェックできる診断型ランディングページです。</p>
-                </div>
-                <a class="work-btn" href="https://toretamoo.com/tenjiLP/" target="_blank" rel="noopener noreferrer">診断LPを開く →</a>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <p style="margin-top:24px;text-align:center;">
-          <a class="work-btn" style="display:inline-block;width:auto;padding:13px 28px;" href="samples/index_samples.html" target="_blank" rel="noopener noreferrer">制作サンプル一覧ページをまとめて見る →</a>
-        </p>
-      </div>
-    </section>
-
-    <!-- プロフィール・資格 -->
-    <section class="section" id="profile">
-      <div class="container profile-grid">
-        <div>
-          <p class="eyebrow">PROFILE &amp; CREDENTIALS</p>
-          <h2>単なるWebデザイナーやITエンジニアの枠を超えた、<br>空間と商売の動線設計者 × 実戦型AIビジネスプロデューサー</h2>
-
-          <div class="profile-role-box">
-            <strong>中川 昌則（Masanori Nakagawa）</strong>
-            <span>AIGON.LAB（アイゴン・ラボ）代表 ／ 小田原青色申告会 AI講師・AI相談員（2027年4月〜）</span>
-          </div>
-
-          <p><strong>AIがコードを書く時代だからこそ、「商売の現場」を知り尽くした人間が本物の仕組みを作れる。</strong></p>
-          <p style="margin-top:12px;">いまやAIに日本語で指示を出す「バイブコーディング」によって、画面のデザインも、裏側のプログラムも、専門的な計算シミュレーターまで自在に開発できる時代になりました。だからこそ、勝負を決めるのは「現場のどこに無駄があり、どう設計すればお客様が自然と動き、商売に利益と時間の余裕が生まれるか」という『現場の設計図』を描けるかどうかです。</p>
-          <p style="margin-top:12px;">18歳で料理の道に入り、若年期に渡仏。本場フランスの厨房やホテルの現場で、単なる調理技術にとどまらない「空間設計・人の動線・食文化と商売の本質」を体得しました。帰国後は「単なる料理人」の枠を超え、ゼロから商売の仕組みを立ち上げる実戦プロデューサーとして多業種を展開。地元・小田原にてラーメン店・居酒屋を20年間経営したほか、飲食・カルチャー・エンタメ店舗（映像ソフト専門店）・ネット販売まで幅広く手がけました。特に異業種小売店舗の経営においては、小田原でNo.1の実績を誇り、メーカーから大型店出店を打診されるほどの旗艦店を運営し、7年間で累計売上2億円を達成するなど、時代の変化に合わせて利益を生む仕組みを作り続けてきました。</p>
-          <p style="margin-top:12px;">現在はその30年以上のリアルな経営感覚に、最新のAI・クラウド技術を掛け合わせ、単なるWebデザイナーやITエンジニアの枠を超えた「商売が分かる実務プロデューサー」として活動しています。見た目だけを整えるデザイナーでも、システムを作るだけで終わる技術者でもありません。現場の痛みと数字を知る経営経験者として、あなたの商売が無理なく回り続ける仕組みを一緒に組み上げます。</p>
-
-          <figure class="profile-story">
-            <img src="profile-consultation.png" alt="経営者・事業者と画面を見ながら実戦的な仕組みを設計するイメージ" loading="lazy">
-            <figcaption>
-              <strong>経営の経験を土台に、AIを日々の仕事へ。</strong>
-              <span>難しい言葉を使わず、一人ひとりの状況に合わせて一緒に考えます。</span>
-              <small>相談の様子を表したイメージ画像です。</small>
-            </figcaption>
-          </figure>
-
-          <div class="profile-badges" aria-label="資格・修了のバッジ">
-            <p class="profile-badges-title">公式認定バッジ</p>
-            <div class="profile-badge-grid">
-              <figure><img src="badge-guga.png" alt="生成AIパスポートのバッジ" loading="lazy"><figcaption>生成AIパスポート</figcaption></figure>
-              <figure><img src="badge-google-professional.png" alt="Google AI Professional Certificate の修了バッジ" loading="lazy"><figcaption>Google AI Professional</figcaption></figure>
-              <figure><img src="badge-google-essentials.png" alt="Google AI Essentials の修了バッジ" loading="lazy"><figcaption>Google AI Essentials</figcaption></figure>
-            </div>
-          </div>
-        </div>
-
-        <div class="qualification">
-          <h3>保有資格・公式認定証書（5つの裏付け）</h3>
-          <ul class="cert-detail-list">
-            <li><strong>生成AIパスポート（一般社団法人生成AI活用普及協会 GUGA認定）</strong><span>著作権や情報漏えいリスクを踏まえ、業務で安全にAIを活用するための公式資格。</span></li>
-            <li><strong>生成AIプロンプトエンジニア検定（飛翔）</strong><span>AIから実務で使える精度の高い回答や文章を引き出すプロンプト設計技術。</span></li>
-            <li><strong>Google AI Essentials（Google認定プログラム修了）</strong><span>日々の業務効率化・アイデア創出・文書作成にAIを組み込む実践スキル。</span></li>
-            <li><strong>Google AI Professional Certificate（Googleプロフェッショナル認定修了）</strong><span>ビジネス現場のワークフロー改善と高度なAI活用を証明する認定資格。</span></li>
-            <li><strong>Claude Code in Action（Anthropic Academy認定・AI実装開発コース修了）</strong><span>AIと対話しながら実用的なWebサイトや業務アプリを高速構築する実装力。</span></li>
-          </ul>
-          <div class="certificate-gallery" aria-label="資格・修了証の画像">
-            <a href="cert-guga.png" target="_blank" rel="noopener"><img src="cert-guga.png" alt="生成AIパスポートの合格証書" loading="lazy"></a>
-            <a href="cert-prompt.png" target="_blank" rel="noopener"><img src="cert-prompt.png" alt="生成AIプロンプトエンジニア認定証" loading="lazy"></a>
-            <a href="cert-google-essentials.png" target="_blank" rel="noopener"><img src="cert-google-essentials.png" alt="Google AI Essentialsの修了証" loading="lazy"></a>
-            <a href="cert-google-professional.png" target="_blank" rel="noopener"><img src="cert-google-professional.png" alt="Google AI Professional Certificateの修了証" loading="lazy"></a>
-            <a href="cert-anthropic.png" target="_blank" rel="noopener"><img src="cert-anthropic.png" alt="Claude Code in Actionの修了証" loading="lazy"></a>
-          </div>
-          <p class="certificate-caption">画像を押すと証書を拡大できます。</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 活動日誌・ブログ -->
-    <section class="section alt" id="blog">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">ACTIVITY LOG</p>
-            <h2><span class="nw">活動日誌・ブログ・</span><span class="nw">実務アプリ倉庫</span></h2>
-          </div>
-          <p>現場でのAI活用事例や「選ばれるお店のコツ」、開発した実務Webアプリを随時公開しています。</p>
-        </div>
-
-        <div class="works-cards" id="firebase-activity-grid">
-          <article class="work-card">
-            <a class="live-preview-box desktop-view" href="https://vien.espoir.jpn.com/" target="_blank" rel="noopener noreferrer" aria-label="Esprit Artisan Blog ビアンのプレビュー">
-              <iframe src="https://vien.espoir.jpn.com/" title="Esprit Artisan Blog（ビアン）" loading="lazy" scrolling="no"></iframe>
-              <span class="live-preview-overlay"></span>
-            </a>
-            <div class="work-card-body">
-              <div>
-                <span class="work-tag">選ばれるお店のコツ・情報発信</span>
-                <h4>Esprit Artisan Blog（ビアン）</h4>
-                <p>「ホームページのキホン」「Googleマップ集客」「選ばれるお店のコツ」を現場目線で発信する専門ブログです。</p>
-              </div>
-              <a class="work-btn" href="https://vien.espoir.jpn.com/" target="_blank" rel="noopener noreferrer">ブログを読む →</a>
-            </div>
-          </article>
-          <article class="work-card">
-            <a class="live-preview-box desktop-view" href="https://espoir.jpn.com/" target="_blank" rel="noopener noreferrer" aria-label="エスポワール AIコンシェルジュのプレビュー">
-              <iframe src="https://espoir.jpn.com/" title="エスポワール｜AIコンシェルジュ" loading="lazy" scrolling="no"></iframe>
-              <span class="live-preview-overlay"></span>
-            </a>
-            <div class="work-card-body">
-              <div>
-                <span class="work-tag">AI活用解説・総合窓口</span>
-                <h4>エスポワール｜AIコンシェルジュ</h4>
-                <p>小規模事業者・個人事業主向けのAI活用実践記事と相談案内をまとめた情報発信サイトです。</p>
-              </div>
-              <a class="work-btn" href="https://espoir.jpn.com/" target="_blank" rel="noopener noreferrer">サイトを開く →</a>
-            </div>
-          </article>
-          <article class="work-card">
-            <a class="live-preview-box desktop-view" href="https://toretamoo.com/works.html" target="_blank" rel="noopener noreferrer" aria-label="作ったものの一覧のプレビュー">
-              <iframe src="https://toretamoo.com/works.html" title="作ったものの一覧" loading="lazy" scrolling="no"></iframe>
-              <span class="live-preview-overlay"></span>
-            </a>
-            <div class="work-card-body">
-              <div>
-                <span class="work-tag">AI実装ツール・アプリ一覧</span>
-                <h4>作ったものの一覧（Webアプリ集）</h4>
-                <p>現場の事務作業や原価計算、POP作成などを効率化する単一完結型Webアプリ・業務ツールの開発一覧です。</p>
-              </div>
-              <a class="work-btn" href="https://toretamoo.com/works.html" target="_blank" rel="noopener noreferrer">制作物一覧を開く →</a>
-            </div>
-          </article>
-        </div>
-
-        <div class="firebase-feed-slot" id="firebase-post-area">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-            <strong style="font-size:1.02rem; color:#191b1f;">📝 現場のひとこと活動日誌（カードを押すと大きく広がって読めます）</strong>
-            <button type="button" id="reload-journals" class="work-btn" style="width:auto; padding:6px 14px; font-size:0.8rem;">最新の内容を取得</button>
-          </div>
-          <p id="journals-status" style="margin:0 0 6px 0; font-size:0.84rem; color:#8c6d2e;" role="status"></p>
-          <div class="journals-scroll-box">
-            <div id="journals-list" class="journals-grid">
-              <p style="margin:0; font-size:0.88rem; color:#333;">日々の相談現場やAI検証メモを随時更新・公開しています。</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- お問い合わせ・会員室 -->
-    <section class="contact" id="contact">
-      <div class="container contact-grid">
-        <div>
-          <p class="eyebrow">CONTACT &amp; MEMBER ROOM</p>
-          <h2>お問い合わせ・会員室</h2>
-          <p><strong>ご相談は予約制で承ります。</strong><br>制作のご依頼、AI活用講座のご相談、会員様専用ルーム（AIプロンプト集・AI業務ツール倉庫・フェローチャットリンク）はこちらからアクセスいただけます。</p>
-
-          <!-- ▼ 会員専用ルーム（会員専用パスワード認証・閲覧＆コピー専用） ▼ -->
-          <div class="member-room-box" id="member-room-slot">
-            <div id="mr-lock-view">
-              <h3>🔒 メンバーシップ会員様専用ルーム</h3>
-              <p>すでに会員の方は、ご登録時にお送りした「会員の合言葉」を入力して入室してください。<br>まだ会員でない方は、<a href="membership.html" style="color:#f3d28b;font-weight:700;text-decoration:underline;">メンバーシップ案内・申込ページ</a>から内容をご確認いただけます。</p>
-              <form id="mr-login-form" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-                <input type="password" id="mr-pass-input" placeholder="会員の合言葉を入力" autocomplete="current-password" required style="flex:1 1 160px; padding:10px 12px; border-radius:6px; border:1px solid #8c6d2e; background:#ffffff; color:#191b1f; font-size:0.95rem;">
-                <button type="submit" id="mr-unlock-btn" class="member-room-btn" style="border:none; cursor:pointer; padding:10px 18px;">会員室に入る</button>
-              </form>
-              <p id="mr-error-msg" role="status" style="color:#f87171; font-size:0.82rem; margin:8px 0 0 0; display:none;"></p>
-
-              <!-- ▼ まだ会員でない方向けの入会案内・会員特典 ▼ -->
-              <div class="mr-signup-guide">
-                <span class="mr-signup-badge">✨ 初めての方へ｜作業が劇的にラクになる会員特典</span>
-                <div class="mr-dramatic-hook">
-                  <strong>日々の事務・POP作成・利益計算・文章作りが劇的にラクになる！</strong>
-                  <span>高い専用ソフトを別々に契約しなくても、現場で使える実務アプリ・コピペ用プロンプト・相談チャットがすべて使い放題になります。</span>
-                </div>
-                <div class="mr-signup-title">会員特典として、以下の機能がすべて使い放題になります</div>
-                <div class="mr-signup-price">月額 2,980円<small>（税込・いつでも解約可能）</small></div>
-                <ul class="mr-benefit-list">
-                  <li><strong>会員特典① AI業務ツール倉庫（使い放題）：</strong>POP・名刺作成、インボイス対応の見積書・請求書、利益シミュレーター、現金出納帳、音声メモなどを収録</li>
-                  <li><strong>会員特典② 厳選AIプロンプト集（使い放題）：</strong>口コミ返信・POP＆LINE案内・見積メールなど、貼るだけで整う指示文を収録</li>
-                  <li><strong>会員特典③ フェローチャットリンク（FCL・使い放題）：</strong>「これってどうやるの？」を気軽に相談・情報交換でき、X用宣伝文も作れる専用ボード</li>
-                </ul>
-                <div class="mr-preview-cta-guide">
-                  <strong>「次は何があるの？」「どんな画面でどう使うの？」</strong><br>
-                  中身・使い方・プロンプト実例・お申し込み方法をご覧になる方は、下のボタンをクリックしてください。
-                </div>
-                <a class="mr-join-btn" href="membership.html">中身・使い方・会員特典を見るにはこちらをクリック →</a>
-                <span class="mr-signup-note">※お申し込み手続き完了後、すぐに入室できる「会員の合言葉」をお送りいたします。</span>
-              </div>
-            </div>
-
-            <div id="mr-unlocked-view" style="display:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; border-bottom:1px solid rgba(243,210,139,0.3); padding-bottom:10px;">
-                <h3 style="margin:0; font-size:0.96rem; line-height:1.4; color:#f3d28b;">🔓 会員入室済み｜AIGON.LAB 実践ルーム</h3>
-                <button type="button" id="mr-lock-btn" style="background:transparent; color:#cbd5e1; border:1px solid #64748b; border-radius:4px; padding:5px 10px; font-size:0.76rem; white-space:nowrap; flex-shrink:0; cursor:pointer;">会員室から退出</button>
-              </div>
-
-              <div class="member-room-links" style="margin-bottom:12px;">
-                <a class="member-room-btn" href="member.html" style="display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.35; padding:10px 8px;">
-                  <span>📂 会員専用ページ</span>
-                  <span style="font-size:0.74rem; font-weight:500; opacity:0.95;">（全プロンプト一覧）</span>
-                </a>
-                <a class="member-room-btn outline" href="member.html#tool-warehouse" style="display:flex; align-items:center; justify-content:center; line-height:1.35; padding:10px 8px;">🧰 AI業務ツール倉庫</a>
-                <a class="member-room-btn fcl-featured" href="chat.html">💬 フェローチャットリンク（個別相談・交流）</a>
-              </div>
-
-              <p style="font-size:0.82rem;color:#cbd5e1;">管理者が登録したプロンプト・ツールや、会員同士の交流チャットは上のボタンからご利用いただけます。</p>
-
-              <div style="font-size:0.86rem; font-weight:bold; color:#f3d28b; margin-bottom:8px;">📋 体験サンプルプロンプト（押すとコピーできます）</div>
-
-              <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(243,210,139,0.25); border-radius:8px; padding:12px; margin-bottom:10px;">
-                <div style="font-size:0.85rem; font-weight:bold; color:#ffffff; margin-bottom:4px;">1. Googleマップ口コミ返信文（3パターン作成）</div>
-                <pre id="mr-p1" style="margin:0 0 8px 0; white-space:pre-wrap; font-size:0.78rem; color:#e2e8f0; background:rgba(0,0,0,0.4); padding:8px; border-radius:4px;">あなたは地域で愛される店舗のベテラン店主です。以下のGoogleマップの口コミに対し、感謝と誠実さが伝わる返信文を3パターン（丁寧・親しみやすい・簡潔）作成してください。
-【業種】〇〇
-【口コミ】ここに貼り付け</pre>
-                <button type="button" class="mr-copy-btn member-room-btn outline" data-target="mr-p1" style="width:100%; cursor:pointer; font-size:0.8rem; padding:7px;">プロンプトをコピー</button>
-              </div>
-
-              <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(243,210,139,0.25); border-radius:8px; padding:12px;">
-                <div style="font-size:0.85rem; font-weight:bold; color:#ffffff; margin-bottom:4px;">2. 店頭POP・LINEお知らせ文の作成</div>
-                <pre id="mr-p2" style="margin:0 0 8px 0; white-space:pre-wrap; font-size:0.78rem; color:#e2e8f0; background:rgba(0,0,0,0.4); padding:8px; border-radius:4px;">小規模店舗の集客アドバイザーとして、以下の商品・サービスの「店頭POP用キャッチコピー」5案と「常連様向けLINE案内文」を作ってください。
-【商品・サービス名】〇〇
-【一番伝えたい強み】〇〇</pre>
-                <button type="button" class="mr-copy-btn member-room-btn outline" data-target="mr-p2" style="width:100%; cursor:pointer; font-size:0.8rem; padding:7px;">プロンプトをコピー</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="contact-link-panel">
-          <p>Webからのご相談予約・制作お申し込みはこちら</p>
-          <a class="btn primary" href="contact.html">ご相談予約・お申し込みフォーム</a>
-          <small>専用のお問い合わせフォームが開きます（24時間受付）。</small>
-          <div class="tel-box">
-            <p style="font-size:0.88rem;margin-bottom:8px;">スマホからタップで直接お電話いただけます</p>
-            <a class="btn-tel" href="tel:09039889970">📞 090-3988-9970</a>
-            <small style="display:block;margin-top:6px;">受付時間：9:00〜18:00（出られない場合は折り返しいたします）</small>
-          </div>
-        </div>
-      </div>
-
-      <!-- ▼ 小田原青色申告会「青色十色（あおいろといろ）」のご案内 ▼ -->
-      <div class="container aoiro-banner-wrap">
-        <aside class="aoiro-info-card" aria-label="小田原青色申告会のご案内">
-          <div class="aoiro-info-text">
-            <span class="aoiro-info-tag">ODAWARA AOIRO ASSOCIATION</span>
-            <h4>小田原青色申告会の行事・広報紙のご案内</h4>
-            <p>小田原青色申告会の行事予定や各種ご案内は、公式広報紙「青色十色（あおいろといろ）」のページからご確認いただけます。</p>
-          </div>
-          <a class="aoiro-link-btn" href="https://www.aoiro-odawara.com/publicrelationsmagazine.html" target="_blank" rel="noopener noreferrer">📖 広報紙「青色十色（あおいろといろ）」を見る →</a>
-        </aside>
-        <p class="bookmark-tiny-note">☆ お気に入り登録は、お使いのブラウザの星マーク（ブックマーク）からいつでも追加いただけます。</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="AIGON_LAB_logo_gold.png" alt="AIGON.LAB" width="210" height="62" loading="lazy">
-        <p><span class="nw">空間と商売の動線設計 ×</span><span class="nw">実戦型AIビジネスプロデューサー</span></p>
-      </div>
-      <nav class="footer-nav" aria-label="フッターメニュー">
-        <a href="#service">事業内容・サービス</a>
-        <a href="#works">制作実績・サンプル</a>
-        <a href="#profile">プロフィール・資格</a>
-        <a href="#blog">活動日誌・ブログ</a>
-        <a href="#contact">お問い合わせ・会員室</a>
-        <a href="tokusho.html">特定商取引法に基づく表記</a>
-        <a href="privacy.html">プライバシーポリシー</a>
-      </nav>
-    </div>
-    <div class="container footer-bottom">
-      <span><span id="secret-admin-trigger" style="cursor:default; user-select:none; -webkit-user-select:none;">© 2026 AIGON.LAB</span>（表示版：tenjiCorp-r13-20261209-entrance）</span>
-      <span>サイト制作：エスプリ・アルティザン</span>
-    </div>
-    <div id="secret-admin-door" class="container" style="display:none; padding-top:12px; padding-bottom:8px; text-align:center;"></div>
-  </footer>
-
-  <!-- ▼ 活動日誌 拡大読書モーダル（A5判〜ハガキ大にポワンと広がる） ▼ -->
-  <div class="journal-modal-overlay" id="journalModal" aria-hidden="true">
-    <article class="journal-modal-paper" role="dialog" aria-modal="true" aria-labelledby="modalJournalTitle">
-      <div class="journal-modal-header">
-        <div>
-          <div class="journal-modal-date" id="modalJournalDate"></div>
-          <h3 class="journal-modal-title" id="modalJournalTitle"></h3>
-        </div>
-        <button type="button" class="journal-modal-close" id="modalJournalClose">× 閉じる</button>
-      </div>
-      <div class="journal-modal-body" id="modalJournalBody"></div>
-      <div class="journal-modal-footer">
-        <button type="button" class="journal-modal-close-bottom" id="modalJournalCloseBottom">読み終わったら閉じる</button>
-      </div>
-    </article>
+  <!-- ② アクションボタン（090-3988-9970 へ直接発信） -->
+  <div class="action-bar">
+    <a href="tel:09039889970" class="btn-act btn-call">
+      <span class="icon">📞</span>
+      <span>090-3988-9970</span>
+    </a>
+    <a href="https://maps.google.com" target="_blank" class="btn-act btn-map">
+      <span class="icon">📍</span>
+      <span>道案内・地図</span>
+    </a>
   </div>
 
-  <script src="script.js"></script>
-  <script src="cosmic.js"></script>
-  <script>
-    (function () {
-      // 0. ライブプレビューの自動縮尺調整
-      function scalePreviews() {
-        document.querySelectorAll('.live-preview-box').forEach(function (box) {
-          var iframe = box.querySelector('iframe');
-          if (!iframe) return;
-          var baseW = box.classList.contains('desktop-view') ? 1024 : 420;
-          var ratio = box.clientWidth / baseW;
-          iframe.style.transform = 'scale(' + ratio + ')';
-        });
-      }
-      window.addEventListener('load', scalePreviews);
-      window.addEventListener('resize', scalePreviews);
-      scalePreviews();
+  <!-- ③ お店のこだわり -->
+  <section class="section">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <h2 class="sec-title">当店のこだわり</h2>
+    </div>
+    <div class="about-card">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80" alt="店主のこだわり" class="about-img">
+      <div class="about-body">
+        毎朝、小田原早川港から仕入れる新鮮な地魚と、職人が一本一本丁寧に仕込む炭火焼き。気取らず、心温まる手料理をご提供いたします。お一人様からご家族連れまで、どうぞごゆっくりお過ごしください。
+      </div>
+    </div>
+  </section>
 
-      // 1. 文字サイズ切り替え
-      var btn = document.getElementById('fontSizeToggle');
-      if (btn) {
-        btn.addEventListener('click', function () {
-          var isLarge = document.documentElement.classList.toggle('text-large');
-          btn.textContent = isLarge ? '文字サイズ：拡大中' : '文字サイズ：標準';
-          btn.classList.toggle('active', isLarge);
-          btn.setAttribute('aria-pressed', isLarge ? 'true' : 'false');
-          scalePreviews();
-        });
-      }
+  <!-- ④ おすすめメニュー -->
+  <section class="section">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <h2 class="sec-title">おすすめメニュー</h2>
+    </div>
+    
+    <div class="menu-card">
+      <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=200&q=80" alt="お刺身" class="menu-thumb">
+      <div class="menu-info">
+        <div class="menu-name">特選 地魚のお刺身盛り合わせ</div>
+        <div class="menu-desc">早川港直送、本日一番の鮮魚を贅沢に</div>
+        <div class="menu-price">1,880円 <span style="font-size:11px; color:#64748b; font-weight:normal;">(税込)</span></div>
+      </div>
+    </div>
 
-      // 2. 活動日誌 拡大読書モーダル制御
-      var jModal = document.getElementById('journalModal');
-      var jPaper = jModal ? jModal.querySelector('.journal-modal-paper') : null;
-      var jTitleEl = document.getElementById('modalJournalTitle');
-      var jDateEl = document.getElementById('modalJournalDate');
-      var jBodyEl = document.getElementById('modalJournalBody');
-      var jCloseTop = document.getElementById('modalJournalClose');
-      var jCloseBottom = document.getElementById('modalJournalCloseBottom');
+    <div class="menu-card">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=200&q=80" alt="和牛タタキ" class="menu-thumb">
+      <div class="menu-info">
+        <div class="menu-name">A5黒毛和牛 藁焼きタタキ</div>
+        <div class="menu-desc">豪快な藁火で炙る、当店不動の看板名物</div>
+        <div class="menu-price">2,280円 <span style="font-size:11px; color:#64748b; font-weight:normal;">(税込)</span></div>
+      </div>
+    </div>
 
-      window.openJournalModal = function (title, body, dateStr) {
-        if (!jModal) return;
-        jTitleEl.textContent = title || '現場メモ';
-        jDateEl.textContent = dateStr || '';
-        jBodyEl.textContent = body || '';
-        if (jPaper) jPaper.scrollTop = 0;
-        jBodyEl.scrollTop = 0;
-        jModal.classList.add('is-open');
-        jModal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-      };
+    <div class="menu-card">
+      <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=200&q=80" alt="釜飯" class="menu-thumb">
+      <div class="menu-info">
+        <div class="menu-name">日替わり 季節の釜飯</div>
+        <div class="menu-desc">炊き立て熱々、出汁の香りが広がります</div>
+        <div class="menu-price">1,200円 <span style="font-size:11px; color:#64748b; font-weight:normal;">(税込)</span></div>
+      </div>
+    </div>
+  </section>
 
-      function closeJournalModal() {
-        if (!jModal) return;
-        jModal.classList.remove('is-open');
-        jModal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      }
+  <!-- ⑤ 店舗情報（電話番号反映） -->
+  <section class="section">
+    <div class="sec-head">
+      <div class="sec-mark"></div>
+      <h2 class="sec-title">店舗情報・アクセス</h2>
+    </div>
+    <div class="info-list">
+      <div class="info-row">
+        <div class="info-lbl">店名</div>
+        <div class="info-val">炭火割烹 芳翠（ほうすい）</div>
+      </div>
+      <div class="info-row">
+        <div class="info-lbl">住所</div>
+        <div class="info-val">神奈川県小田原市本町1-2-3<br><span style="font-size:11px; color:#64748b;">（小田原駅東口より徒歩7分）</span></div>
+      </div>
+      <div class="info-row">
+        <div class="info-lbl">電話番号</div>
+        <div class="info-val"><a href="tel:09039889970" style="color:#0f172a; text-decoration:none; font-weight:700;">090-3988-9970</a></div>
+      </div>
+      <div class="info-row">
+        <div class="info-lbl">営業時間</div>
+        <div class="info-val">昼 11:30〜14:00<br>夜 17:00〜22:00 (L.O. 21:30)</div>
+      </div>
+      <div class="info-row">
+        <div class="info-lbl">定休日</div>
+        <div class="info-val">毎週火曜日・第3水曜日</div>
+      </div>
+      <div class="info-row">
+        <div class="info-lbl">駐車場</div>
+        <div class="info-val">店舗裏に2台あり（近隣コインP提携あり）</div>
+      </div>
+    </div>
+  </section>
 
-      if (jCloseTop) jCloseTop.addEventListener('click', closeJournalModal);
-      if (jCloseBottom) jCloseBottom.addEventListener('click', closeJournalModal);
-      if (jModal) {
-        jModal.addEventListener('click', function (e) {
-          if (e.target === jModal) closeJournalModal();
-        });
-      }
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && jModal && jModal.classList.contains('is-open')) {
-          closeJournalModal();
-        }
-      });
+  <!-- フッター -->
+  <footer class="footer">
+    <p>© 炭火割烹 芳翠 All Rights Reserved.</p>
+    <p style="margin-top:4px; font-size:10px; color:#94a3b8;">Supported by AIGON.LAB</p>
+  </footer>
 
-      // 3. 会員専用ルーム認証（Firebase Authentication・合言葉はサーバー側で確認）
-      var MEMBER_EMAIL = "aigon-member@toretamoo.com";
-      var KEY = 'aigon_member_ok';
-      var FB_CONFIG = { apiKey: "AIzaSyAcGs-cwFjSO2B5UOJAwUCKu_varuBcJo0", authDomain: "aigon-lab.firebaseapp.com", projectId: "aigon-lab", storageBucket: "aigon-lab.firebasestorage.app", messagingSenderId: "783745519408", appId: "1:783745519408:web:283454bf6a50398b5fc2f5" };
-      var lockView = document.getElementById('mr-lock-view');
-      var unlockView = document.getElementById('mr-unlocked-view');
-      var passInput = document.getElementById('mr-pass-input');
-      var loginForm = document.getElementById('mr-login-form');
-      var lockBtn = document.getElementById('mr-lock-btn');
-      var errMsg = document.getElementById('mr-error-msg');
+</div>
 
-      function saved(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
-      function remember(k) { try { localStorage.setItem(k, '1'); return true; } catch (e) { return false; } }
-      function forget(k) { try { localStorage.removeItem(k); } catch (e) {} }
+<!-- ⑥ 下部固定ボタン（090-3988-9970 へ直接発信） -->
+<div class="sticky-bar">
+  <a href="tel:09039889970" class="sticky-btn">
+    <span>📞</span>
+    <span>お電話はこちら（090-3988-9970）</span>
+  </a>
+</div>
 
-      function showErr(t) {
-        if (errMsg) { errMsg.textContent = t; errMsg.style.display = 'block'; }
-      }
-
-      async function getAuthApi() {
-        var app = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-        var au = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-        var inst = app.getApps().find(function (a) { return a.name === '[DEFAULT]'; }) || app.initializeApp(FB_CONFIG);
-        var auth = au.getAuth(inst);
-        await auth.authStateReady();
-        return { au: au, auth: auth };
-      }
-
-      async function verifySession() {
-        try {
-          var a = await getAuthApi();
-          if (!a.auth.currentUser) { forget(KEY); syncGate(); }
-        } catch (e) { console.error(e); }
-      }
-
-      function syncGate() {
-        var ok = saved(KEY);
-        if (lockView) lockView.style.display = ok ? 'none' : 'block';
-        if (unlockView) unlockView.style.display = ok ? 'block' : 'none';
-        if (ok && errMsg) errMsg.style.display = 'none';
-        if (ok) verifySession();
-        return ok;
-      }
-
-      if (loginForm) {
-        loginForm.addEventListener('submit', async function (e) {
-          e.preventDefault();
-          try {
-            var a = await getAuthApi();
-            await a.au.signInWithEmailAndPassword(a.auth, MEMBER_EMAIL, passInput ? passInput.value : '');
-          } catch (err) {
-            console.error(err);
-            showErr('合言葉が一致しません。最新の合言葉をご確認ください。');
-            return;
-          }
-          if (!remember(KEY)) {
-            showErr('ブラウザの保存機能を有効にしてください。');
-            return;
-          }
-          passInput.value = '';
-          syncGate();
-        });
-      }
-
-      if (lockBtn) {
-        lockBtn.addEventListener('click', async function () {
-          try { var a = await getAuthApi(); await a.au.signOut(a.auth); } catch (err) { console.error(err); }
-          forget(KEY);
-          forget('aigon_super_admin_ok');
-          if (passInput) passInput.value = '';
-          syncGate();
-        });
-      }
-
-      window.addEventListener('storage', function (e) {
-        if (e.key === KEY || e.key === null) syncGate();
-      });
-      window.addEventListener('pageshow', syncGate);
-      syncGate();
-
-      // 4. サンプルプロンプトのワンクリックコピー（テキスト選択フォールバック付き）
-      function showFallbackBox(btnEl, text) {
-        var parent = btnEl.parentElement;
-        if (!parent) return;
-        var area = parent.querySelector('.mr-fallback-area');
-        if (!area) {
-          area = document.createElement('textarea');
-          area.className = 'mr-fallback-area';
-          area.readOnly = true;
-          parent.appendChild(area);
-        }
-        area.value = text;
-        area.focus();
-        area.select();
-        btnEl.textContent = '下の枠内を長押し・またはCtrl+Cでコピー';
-      }
-
-      document.querySelectorAll('.mr-copy-btn').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var el = document.getElementById(b.getAttribute('data-target'));
-          if (!el) return;
-          var text = el.innerText;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              var old = b.textContent;
-              b.textContent = 'コピーしました！';
-              setTimeout(function () { b.textContent = old; }, 1800);
-            }).catch(function () {
-              showFallbackBox(b, text);
-            });
-          } else {
-            showFallbackBox(b, text);
-          }
-        });
-      });
-
-      // 5. フッター「© 2026 AIGON.LAB」3回連続クリック（タップ）で出現する管理者隠し扉
-      var secretTrigger = document.getElementById('secret-admin-trigger');
-      var secretDoor = document.getElementById('secret-admin-door');
-      if (secretTrigger && secretDoor) {
-        var tapCount = 0;
-        var tapTimer = null;
-        secretTrigger.addEventListener('click', function () {
-          tapCount++;
-          clearTimeout(tapTimer);
-          if (tapCount >= 3) {
-            tapCount = 0;
-            secretDoor.innerHTML = '';
-            var adminLink = document.createElement('a');
-            adminLink.href = 'post' + '.html';
-            adminLink.textContent = '🔐 管理者専用・更新画面へ入る';
-            adminLink.style.cssText = 'display:inline-block; padding:9px 20px; background:#191b1f; color:#f3d28b; border:1px solid #8c6d2e; border-radius:6px; font-size:0.85rem; font-weight:700; text-decoration:none;';
-            secretDoor.appendChild(adminLink);
-            secretDoor.style.display = 'block';
-            secretDoor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else {
-            tapTimer = setTimeout(function () {
-              tapCount = 0;
-            }, 1500);
-          }
-        });
-      }
-    })();
-  </script>
-
-  <script type="module">
-    const CONFIG = {
-      apiKey: "AIzaSyAcGs-cwFjSO2B5UOJAwUCKu_varuBcJo0",
-      authDomain: "aigon-lab.firebaseapp.com",
-      projectId: "aigon-lab",
-      storageBucket: "aigon-lab.firebasestorage.app",
-      messagingSenderId: "783745519408",
-      appId: "1:783745519408:web:283454bf6a50398b5fc2f5"
-    };
-
-    const $ = id => document.getElementById(id);
-    function message(id, text) { const el = $(id); if (el) el.textContent = text; }
-    function errorText(e) {
-      console.error(e);
-      if (e.code === 'permission-denied') return '権限がありません。Firestoreのルールを確認してください。';
-      if (e.code === 'invalid-argument' || e.code === 'unauthenticated') return 'Firebaseの設定または認証を確認してください。詳細：' + (e.message || e.code);
-      if (e.code === 'unavailable') return '通信できません。接続を確認して再読み込みしてください。';
-      return e.message || '読み込みに失敗しました。再読み込みしてください。';
-    }
-    function limit(p, ms = 15000) {
-      let timer;
-      return Promise.race([p, new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('15秒以内に応答がありません。通信を確認してください。')), ms);
-      })]).finally(() => clearTimeout(timer));
-    }
-
-    let apiPromise;
-    function api() {
-      if (!apiPromise) {
-        apiPromise = limit(Promise.all([
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-        ])).then(([app, fs]) => {
-          const instance = app.getApps().find(a => a.name === '[DEFAULT]') || app.initializeApp(CONFIG);
-          return { ...fs, db: fs.getFirestore(instance) };
-        }).catch(e => { apiPromise = null; throw e; });
-      }
-      return apiPromise;
-    }
-
-    function timestamp(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
-    async function readAll(name) {
-      const f = await api();
-      const snapshot = await limit(f.getDocs(f.collection(f.db, name)));
-      if (snapshot.metadata.fromCache) {
-        throw new Error('サーバーの最新データを確認できません。古い保存データは表示していません。通信を確認して再取得してください。');
-      }
-      return snapshot.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) =>
-        timestamp(b.createdAtMs) - timestamp(a.createdAtMs) || a.id.localeCompare(b.id));
-    }
-    function fetchedMessage(count) {
-      return '取得完了：' + count + '件 ／ ' + new Date().toLocaleTimeString('ja-JP');
-    }
-
-    function node(tag, text, className) {
-      const e = document.createElement(tag);
-      if (text !== undefined) e.textContent = String(text ?? '');
-      if (className) e.className = className;
-      return e;
-    }
-
-    function journalCard(row) {
-      const e = node('article', undefined, 'journal-entry-card');
-      const top = node('div');
-      const titleText = String(row.title || '現場メモ');
-      top.append(node('h4', titleText));
-      const n = timestamp(row.createdAtMs), d = new Date(n);
-      let dateStr = '';
-      if (n > 0 && !Number.isNaN(d.getTime())) {
-        dateStr = d.toLocaleString('ja-JP');
-        const t = node('time', dateStr);
-        t.dateTime = d.toISOString();
-        top.append(t);
-      }
-      const bodyText = String(row.body || '');
-      top.append(node('p', bodyText, 'journal-body'));
-      e.append(top);
-
-      const openBtn = node('button', '📖 大きく広げて読む', 'journal-toggle-btn');
-      openBtn.type = 'button';
-      e.append(openBtn);
-
-      e.addEventListener('click', () => {
-        if (typeof window.openJournalModal === 'function') {
-          window.openJournalModal(titleText, bodyText, dateStr);
-        }
-      });
-
-      return e;
-    }
-
-    let version = 0;
-    async function loadJournals() {
-      const listEl = $('journals-list');
-      const button = $('reload-journals');
-      if (!listEl) return;
-      const v = ++version;
-      listEl.replaceChildren();
-      if (button) { button.disabled = true; button.textContent = '取得中...'; }
-      message('journals-status', 'サーバーから最新の活動日誌を取得中...');
-      try {
-        const rows = await readAll('journals');
-        if (v !== version) return;
-        listEl.replaceChildren(...rows.map(journalCard));
-        message('journals-status', rows.length ? fetchedMessage(rows.length) + '（カードを押すとA5判サイズに大きく広がります）' : '取得完了：0件。活動日誌はまだ登録されていません。');
-      } catch (e) {
-        if (v === version) { listEl.replaceChildren(); message('journals-status', errorText(e)); }
-      } finally {
-        if (v === version && button) { button.disabled = false; button.textContent = '最新の内容を取得'; }
-      }
-    }
-    $('reload-journals')?.addEventListener('click', loadJournals);
-    window.addEventListener('pageshow', loadJournals);
-    window.addEventListener('storage', e => { if (e.key === 'aigon_content_changed') loadJournals(); });
-    window.addEventListener('focus', loadJournals);
-    loadJournals();
-  </script>
 </body>
 </html>

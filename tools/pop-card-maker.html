@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>店舗用POP・チラシ ＆ 本格名刺作成マシン PRO</title>
+  <meta name="description" content="店舗用POP・A4チラシ・SNS画像から、日本標準規格（91×55mm）の横型・縦型名刺（表裏）までブラウザ上で直感的にデザインできる300DPI高解像度印刷対応マシンです。袋文字・立体シャドウ・座布団帯・Web/電話発信QRコードの即時生成にも対応しています。">
+
+  <!-- Google Fonts: POP用極太フォント・本格明朝・毛筆調 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@700;900&family=Noto+Serif+JP:wght@700;900&family=Reggae+One&family=Yuji+Boku&display=swap" rel="stylesheet">
+
+  <!-- QRコード生成ライブラリ (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0f141e;
+      --panel-bg: #18202f;
+      --card-bg: #121824;
+      --border: #2a364d;
+      --accent: #f97316;
+      --accent-card: #10b981;
+      --gold: #d4af37;
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+    }
+
+    html, body, div, header, aside, main, section, canvas, button, input, select, textarea, label, span, h3, p, hr, a {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    header {
+      background: linear-gradient(90deg, #131a27 0%, #1c2536 100%);
+      border-bottom: 1px solid var(--border);
+      height: 56px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      background: linear-gradient(135deg, #d4af37, #b48a1e);
+      color: #0f141e;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-back {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn-back:hover {
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .btn-guide {
+      background: #283449;
+      color: #e2e8f0;
+      border: 1px solid #3c4c68;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-guide:hover {
+      background: #334155;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+      transition: 0.2s;
+    }
+    .btn-save:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .app-main {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    /* サイドバー */
+    .sidebar {
+      width: 390px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 7px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    /* 最上部：モード切り替えタブ */
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 10px;
+      gap: 8px;
+      background: #121824;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .mode-btn {
+      padding: 10px 6px;
+      background: #1a2233;
+      border: 2px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: 0.2s;
+    }
+    .mode-btn.active-pop {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: #f97316;
+      color: #ffedd5;
+    }
+    .mode-btn.active-card {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #d1fae5;
+    }
+
+    .sidebar-inner {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 文字追加ボタン群 */
+    .add-btn {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .add-btn:last-child {
+      margin-bottom: 0;
+    }
+    .add-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn-plain { background: linear-gradient(135deg, #475569, #334155); }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #047857); }
+    .btn-tel { background: linear-gradient(135deg, #059669, #047857); border: 1px solid #10b981; }
+
+    .pop-size-btn {
+      padding: 8px 4px;
+      background: #232d42;
+      color: #e2e8f0;
+      border: 1px solid #35435e;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pop-size-btn:hover,
+    .pop-size-btn.active-size {
+      background: #f97316;
+      border-color: #f97316;
+      color: #fff;
+    }
+
+    .btn-reset-deco {
+      width: 100%;
+      background: #283449;
+      color: #cbd5e1;
+      border: 1px solid #41516e;
+      padding: 7px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: 0.15s;
+    }
+    .btn-reset-deco:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    /* 操作行 */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+    .row span {
+      flex-shrink: 0;
+    }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      background: #0a0e17;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      outline: none;
+      font-family: inherit;
+    }
+    input[type="text"]:focus, input[type="tel"]:focus, select:focus, textarea:focus {
+      border-color: #38bdf8;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    input[type="color"] {
+      border: 1px solid #334155;
+      width: 34px;
+      height: 26px;
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* キャンバス表示領域 */
+    .viewport {
+      flex: 1;
+      background-color: #0a0e17;
+      background-image: radial-gradient(#232d42 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: auto;
+      padding: 30px;
+    }
+
+    /* 名刺専用サブバー */
+    .card-top-bar {
+      position: absolute;
+      top: 14px;
+      display: flex;
+      gap: 10px;
+      background: rgba(24, 32, 47, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+    }
+    .pill-wrap {
+      display: flex;
+      background: #0a0e17;
+      border-radius: 20px;
+      padding: 3px;
+    }
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--accent-card);
+      color: #fff;
+    }
+
+    .canvas-box {
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.85);
+      background: #fff;
+      position: relative;
+      border-radius: 2px;
+    }
+    canvas {
+      display: block;
+    }
+
+    /* ガイドモーダル */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 520px;
+      padding: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 860px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .app-main {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .viewport {
+        min-height: 460px;
+        padding: 64px 16px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🎨 店舗用POP・チラシ ＆ 本格名刺マシン PRO</span>
+      <span class="badge">300DPI 印刷対応</span>
+    </div>
+    <div class="header-actions">
+      <a href="/tenjiCorp/member.html#tool-warehouse" class="btn-back">← ツール倉庫へ</a>
+      <button class="btn-guide" id="guideBtn">💡 使い方ガイド</button>
+      <button class="btn-save" id="exportBtn">📥 印刷用PNGを保存</button>
+    </div>
+  </header>
+
+  <div class="app-main">
+    <aside class="sidebar">
+
+      <!-- 最上部：モード切り替えタブ -->
+      <div class="mode-switch-grid">
+        <button class="mode-btn active-pop" id="modePopBtn">
+          <span style="font-size:1.25rem;">📢</span>
+          <span>① POP・チラシ作成</span>
+        </button>
+        <button class="mode-btn" id="modeCardBtn">
+          <span style="font-size:1.25rem;">📇</span>
+          <span>② 名刺作成モード</span>
+        </button>
+      </div>
+
+      <div class="sidebar-inner">
+
+        <!-- ================= A. POP作成時メニュー ================= -->
+        <div id="popMenuSection">
+          <div class="card" style="border-left: 4px solid #ef4444;">
+            <div class="card-title">＋ 文字のワンクリック追加</div>
+            <button class="add-btn btn-plain" id="addPlainBtn">🖊️ シンプル文字（ズバリ素文字）</button>
+            <button class="add-btn btn-red" id="addMainBtn">💥 大見出し（赤白フチ・特大）</button>
+            <button class="add-btn btn-blue" id="addSubBtn">✨ サブ見出し（青フチ）</button>
+            <button class="add-btn btn-gold" id="addPriceBtn">🏷️ 価格・帯ラベル付き</button>
+            <button class="add-btn btn-tel" id="addTelBtn">📞 電話番号（TEL: 〇〇）を追加</button>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <div class="card-title">POP用紙サイズ</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+              <button class="pop-size-btn active-size" data-size="a4">A4 縦チラシ</button>
+              <button class="pop-size-btn" data-size="hagaki">卓上ハガキ</button>
+              <button class="pop-size-btn" data-size="sns">正方形</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= B. 名刺作成時メニュー ================= -->
+        <div id="cardMenuSection" style="display: none;">
+          <div class="card" style="border-left: 4px solid #10b981;">
+            <div class="card-title">📇 名刺テンプレート一括生成</div>
+            <div class="row" style="flex-direction:column; align-items:stretch;">
+              <input type="text" id="cdCompany" placeholder="屋号・会社名 (例: 株式会社サンプル)" style="margin-bottom:6px;">
+              <input type="text" id="cdTitle" placeholder="役職・肩書き (例: 代表 / 店主)" style="margin-bottom:6px;">
+              <input type="text" id="cdName" placeholder="氏名 (例: 山田  太郎)" style="margin-bottom:6px;">
+              <input type="tel" id="cdTel" placeholder="電話番号 (例: 000-0000-0000)" value="000-0000-0000" style="margin-bottom:6px; border-color: #10b981;">
+              <textarea id="cdContact" rows="2" placeholder="住所・メール等 (例: 〒000-0000 〇〇県〇〇市1-2-3)"></textarea>
+            </div>
+            <button class="add-btn btn-green" id="applyCardTemplateBtn" style="margin-top:6px;">
+              ✨ 名刺レイアウトを初期配置
+            </button>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <div class="card-title">＋ 名刺用テキスト追加</div>
+            <button class="add-btn btn-plain" id="addCardPlainBtn">🖊️ シンプル文字を追加</button>
+            <button class="add-btn btn-tel" id="addCardTelBtn">📞 電話番号（TEL: 〇〇）を追加</button>
+          </div>
+        </div>
+
+        <!-- ================= C. QRコード生成（WEB用・電話発信用） ================= -->
+        <div class="card" style="border-left: 4px solid #38bdf8;">
+          <div class="card-title">QRコード即時生成</div>
+          <div class="row" style="flex-direction:column; align-items:stretch;">
+            <input type="text" id="qrInput" placeholder="URLまたは電話番号を入力" value="https://example.com">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
+            <button class="add-btn btn-blue" id="addQrBtn" style="padding: 8px 4px; font-size: 0.76rem; margin-bottom: 0;">
+              🌐 ホームページQR
+            </button>
+            <button class="add-btn btn-tel" id="addTelQrBtn" style="padding: 8px 4px; font-size: 0.76rem; margin-bottom: 0;">
+              📞 電話発信QR
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= D. 背景設定 ================= -->
+        <div class="card">
+          <div class="card-title">背景設定</div>
+          <div class="row">
+            <span>背景色:</span>
+            <input type="color" id="bgColorInput" value="#ffffff">
+          </div>
+          <div class="row" style="margin-bottom: 0;">
+            <span style="font-size:0.75rem;">背景画像 (D&D可):</span>
+            <input type="file" id="bgFileInput" accept="image/*" style="font-size:0.75rem;">
+          </div>
+        </div>
+
+        <!-- ================= E. 文字装飾パネル ================= -->
+        <div class="card" style="border-left: 4px solid #f97316;">
+          <div class="card-title">
+            <span>🎨 文字装飾スライダー</span>
+            <button id="delBtn" style="background:#ef4444; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:0.7rem; font-weight:bold; cursor:pointer;">削除 🗑️</button>
+          </div>
+
+          <button class="btn-reset-deco" id="btnResetDeco">⚡ フチ・影をすべて解除（素文字にする）</button>
+
+          <div class="row" style="flex-direction: column; align-items: flex-start;">
+            <span style="font-size:0.75rem;">テキスト内容:</span>
+            <input type="text" id="propText" value="大感謝セール！">
+          </div>
+
+          <div class="row">
+            <span>フォント:</span>
+            <select id="propFont">
+              <option value="'Dela Gothic One', sans-serif">極太インパクトゴシック</option>
+              <option value="'Reggae One', cursive">力強いPOP筆文字</option>
+              <option value="'Yuji Boku', serif">本格毛筆調</option>
+              <option value="'Noto Serif JP', serif">格調高い明朝</option>
+              <option value="'Noto Sans JP', sans-serif">標準ゴシック</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <span>文字サイズ:</span>
+            <input type="range" id="propFontSize" min="14" max="350" value="180">
+            <span id="propFontSizeVal" style="width:32px; text-align:right;">180</span>
+          </div>
+
+          <div class="row">
+            <span>文字色 / 中抜き:</span>
+            <input type="color" id="propFillColor" value="#ffff00">
+            <label style="display:flex; align-items:center; gap:4px; font-size:0.75rem;">
+              <input type="checkbox" id="propOutlineOnly"> 中抜き
+            </label>
+          </div>
+
+          <div class="row">
+            <span>字間 (隙間):</span>
+            <input type="range" id="propLetterSpacing" min="0" max="50" value="4">
+            <span id="propLetterSpacingVal" style="width:32px; text-align:right;">4</span>
+          </div>
+
+          <hr style="border:none; border-top:1px dashed var(--border); margin:8px 0;">
+
+          <!-- 二重フチ取り -->
+          <div style="font-size:0.75rem; color:#f87171; font-weight:bold; margin-bottom:6px;">二重フチ取り (袋文字)</div>
+          <div class="row">
+            <span>内側フチ (色/太さ):</span>
+            <input type="color" id="propStroke1Color" value="#dc2626">
+            <input type="range" id="propStroke1Width" min="0" max="40" value="18">
+          </div>
+          <div class="row">
+            <span>外側フチ (色/太さ):</span>
+            <input type="color" id="propStroke2Color" value="#000000">
+            <input type="range" id="propStroke2Width" min="0" max="50" value="30">
+          </div>
+
+          <hr style="border:none; border-top:1px dashed var(--border); margin:8px 0;">
+
+          <!-- 影 (シャドウ) -->
+          <div style="font-size:0.75rem; color:#facc15; font-weight:bold; margin-bottom:6px;">影 (立体シャドウ)</div>
+          <div class="row">
+            <span>影色 / ズレ幅:</span>
+            <input type="color" id="propShadowColor" value="#000000">
+            <input type="range" id="propShadowOffset" min="0" max="40" value="14">
+          </div>
+          <div class="row">
+            <span>影のぼかし:</span>
+            <input type="range" id="propShadowBlur" min="0" max="30" value="10">
+          </div>
+
+          <hr style="border:none; border-top:1px dashed var(--border); margin:8px 0;">
+
+          <!-- 座布団帯 -->
+          <div class="row" style="margin-bottom: 0;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#4ade80; font-weight:bold;">
+              <input type="checkbox" id="propBadge" checked> 背面に座布団(帯)を敷く
+            </label>
+            <input type="color" id="propBadgeColor" value="#18181b">
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- メインキャンバス領域 -->
+    <main class="viewport" id="viewport">
+      <div class="card-top-bar" id="cardTopBar" style="display: none;">
+        <div class="pill-wrap">
+          <button class="pill-btn active" id="cardOrientH">名刺 (横型)</button>
+          <button class="pill-btn" id="cardOrientV">名刺 (縦型)</button>
+        </div>
+        <div class="pill-wrap">
+          <button class="pill-btn active" id="cardSideFront">表面 デザイン</button>
+          <button class="pill-btn" id="cardSideBack">裏面 デザイン</button>
+        </div>
+      </div>
+
+      <div class="canvas-box" id="canvasBox">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <!-- QRコード生成用ダミー要素 -->
+  <div id="qrDummy" style="display:none;"></div>
+
+  <!-- 使い方ガイドモーダル -->
+  <div class="modal-wrap" id="guideModal">
+    <div class="modal-card">
+      <h3 style="color:#38bdf8; margin-bottom:12px;">💡 本格POP ＆ 名刺作成マシン ガイド</h3>
+      <p style="font-size:0.85rem; line-height:1.65; margin-bottom:10px;">
+        <strong>1. 電話番号の簡単配置:</strong><br>
+        名刺モードでは「電話番号」の枠に入力して初期配置ボタンを押すだけで、一番目立つ場所に「TEL: 〇〇」が配置されます。また「📞 電話番号を追加」ボタンでいつでも追加できます。
+      </p>
+      <p style="font-size:0.85rem; line-height:1.65; margin-bottom:10px;">
+        <strong>2. 電話発信QRコード:</strong><br>
+        「📞 電話発信QR」を押すと、スマホのカメラでかざした瞬間にその場で電話がかかるQRコードを作成できます。名刺の裏面に最適です。
+      </p>
+      <p style="font-size:0.85rem; line-height:1.65; margin-bottom:14px;">
+        <strong>3. 高解像度保存:</strong><br>
+        右上の「印刷用PNGを保存」を押すと、印刷所にそのまま入稿できる300DPIの超高画質画像が出力されます。
+      </p>
+      <button id="closeGuideBtn" style="width:100%; padding:10px; background:#334155; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       規格・データストア
+    ========================================================== */
+    const SPECS = {
+      pop: {
+        'a4':     { w: 2480, h: 3508 }, // A4 300dpi
+        'hagaki': { w: 1181, h: 1748 }, // ハガキ 300dpi
+        'sns':    { w: 2048, h: 2048 }  // 1:1
+      },
+      card: {
+        'h':      { w: 1075, h: 650 },  // 日本標準 91 x 55mm (300dpi)
+        'v':      { w: 650,  h: 1075 }  // 日本標準 55 x 91mm (300dpi)
+      }
+    };
+
+    let currentMode = 'pop';
+    let currentPopSize = 'a4';
+    let currentCardOrient = 'h';
+    let currentCardSide = 'front';
+
+    const dataStore = {
+      pop: { bgColor: '#ffffff', bgImage: null, elements: [] },
+      card_front: { bgColor: '#ffffff', bgImage: null, elements: [] },
+      card_back: { bgColor: '#f8fafc', bgImage: null, elements: [] }
+    };
+
+    let selectedId = null;
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
+
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = document.getElementById('viewport');
+    const canvasBox = document.getElementById('canvasBox');
+
+    /* ==========================================================
+       初期化
+    ========================================================== */
+    function init() {
+      dataStore.pop.elements.push({
+        id: 'pop_el_1',
+        type: 'text',
+        text: '大感謝セール！',
+        x: 1240,
+        y: 850,
+        fontFamily: "'Dela Gothic One', sans-serif",
+        fontSize: 200,
+        fillColor: '#ffff00',
+        outlineOnly: false,
+        letterSpacing: 4,
+        stroke1Color: '#ef4444',
+        stroke1Width: 16,
+        stroke2Color: '#000000',
+        stroke2Width: 26,
+        shadowColor: '#000000',
+        shadowOffset: 12,
+        shadowBlur: 8,
+        badge: false,
+        badgeColor: '#18181b',
+        textAlign: 'center'
+      });
+
+      setupInitialCardData();
+
+      selectedId = 'pop_el_1';
+      resizeCanvas();
+      bindEvents();
+      syncUI();
+      render();
+    }
+
+    function setupInitialCardData() {
+      dataStore.card_front.elements = [
+        {
+          id: 'cd_c1', type: 'text', text: '株式会社サンプル',
+          x: 100, y: 140, textAlign: 'left',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 32, fillColor: '#1e293b',
+          letterSpacing: 2, outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+        },
+        {
+          id: 'cd_c2', type: 'text', text: '代表取締役 / 店主',
+          x: 100, y: 250, textAlign: 'left',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 22, fillColor: '#64748b',
+          letterSpacing: 2, outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+        },
+        {
+          id: 'cd_c3', type: 'text', text: '山田  太郎',
+          x: 100, y: 340, textAlign: 'left',
+          fontFamily: "'Noto Serif JP', serif", fontSize: 58, fillColor: '#0f172a',
+          letterSpacing: 8, outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+        },
+        {
+          id: 'cd_c_tel', type: 'text', text: 'TEL: 000-0000-0000',
+          x: 100, y: 470, textAlign: 'left',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 28, fillColor: '#047857',
+          letterSpacing: 2, outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+        },
+        {
+          id: 'cd_c4', type: 'text', text: '〒000-0000 〇〇県〇〇市本町1-2-3',
+          x: 100, y: 550, textAlign: 'left',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 18, fillColor: '#475569',
+          letterSpacing: 1, outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+        }
+      ];
+    }
+
+    function getActiveData() {
+      if (currentMode === 'pop') return dataStore.pop;
+      return currentCardSide === 'front' ? dataStore.card_front : dataStore.card_back;
+    }
+
+    /* ==========================================================
+       キャンバスサイズ自動調整
+    ========================================================== */
+    function resizeCanvas() {
+      let spec;
+      if (currentMode === 'pop') {
+        spec = SPECS.pop[currentPopSize];
+      } else {
+        spec = SPECS.card[currentCardOrient];
+      }
+
+      canvas.width = spec.w;
+      canvas.height = spec.h;
+
+      const maxW = Math.max(260, viewport.clientWidth - 80);
+      const maxH = Math.max(320, viewport.clientHeight - 90);
+      const scaleW = maxW / spec.w;
+      const scaleH = maxH / spec.h;
+      const scale = Math.min(scaleW, scaleH, currentMode === 'card' ? 0.75 : 0.28);
+
+      canvasBox.style.width = (spec.w * scale) + 'px';
+      canvasBox.style.height = (spec.h * scale) + 'px';
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+
+      document.getElementById('bgColorInput').value = getActiveData().bgColor;
+    }
+
+    /* ==========================================================
+       描画レンダリング
+    ========================================================== */
+    function render() {
+      const curData = getActiveData();
+
+      ctx.fillStyle = curData.bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (curData.bgImage) {
+        ctx.drawImage(curData.bgImage, 0, 0, canvas.width, canvas.height);
+      }
+
+      curData.elements.forEach(el => {
+        ctx.save();
+        if (el.type === 'text') {
+          drawTextElement(el);
+        } else if (el.type === 'image') {
+          ctx.drawImage(el.img, el.x - el.width / 2, el.y - el.height / 2, el.width, el.height);
+        }
+
+        if (el.id === selectedId) {
+          drawBounds(el);
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawTextElement(el) {
+      ctx.font = `900 ${el.fontSize}px ${el.fontFamily}`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      const lines = el.text.split('\n');
+      const lineHeight = el.fontSize * 1.25;
+      const totalH = lineHeight * lines.length;
+
+      lines.forEach((line, idx) => {
+        const lineY = el.y - (totalH / 2) + (idx * lineHeight) + (lineHeight / 2);
+        let totalW = 0;
+        for (let i = 0; i < line.length; i++) {
+          totalW += ctx.measureText(line[i]).width + (i < line.length - 1 ? el.letterSpacing : 0);
+        }
+
+        let startX = el.x;
+        if (!el.textAlign || el.textAlign === 'center') {
+          startX = el.x - totalW / 2;
+        } else if (el.textAlign === 'right') {
+          startX = el.x - totalW;
+        }
+
+        if (el.badge) {
+          ctx.save();
+          const padX = el.fontSize * 0.35;
+          const padY = el.fontSize * 0.15;
+          ctx.fillStyle = el.badgeColor;
+          ctx.fillRect(startX - padX, lineY - lineHeight / 2 - padY, totalW + padX * 2, lineHeight + padY * 2);
+          ctx.restore();
+        }
+
+        const hasOuterStroke = el.stroke2Width > 0;
+        const hasShadow = el.shadowOffset > 0 || el.shadowBlur > 0;
+
+        if (hasOuterStroke || hasShadow) {
+          ctx.save();
+          if (hasShadow) {
+            ctx.shadowColor = el.shadowColor;
+            ctx.shadowOffsetX = el.shadowOffset;
+            ctx.shadowOffsetY = el.shadowOffset;
+            ctx.shadowBlur = el.shadowBlur;
+          }
+          if (hasOuterStroke) {
+            ctx.strokeStyle = el.stroke2Color;
+            ctx.lineWidth = (el.stroke1Width + el.stroke2Width) * 2;
+            ctx.lineJoin = 'round';
+            drawChars(line, startX, lineY, el.letterSpacing, true, false);
+          } else if (hasShadow && !hasOuterStroke && el.stroke1Width === 0) {
+            ctx.fillStyle = el.fillColor;
+            drawChars(line, startX, lineY, el.letterSpacing, false, true);
+          }
+          ctx.restore();
+        }
+
+        if (el.stroke1Width > 0) {
+          ctx.save();
+          ctx.strokeStyle = el.stroke1Color;
+          ctx.lineWidth = el.stroke1Width * 2;
+          ctx.lineJoin = 'round';
+          drawChars(line, startX, lineY, el.letterSpacing, true, false);
+          ctx.restore();
+        }
+
+        if (!el.outlineOnly) {
+          ctx.save();
+          ctx.fillStyle = el.fillColor;
+          drawChars(line, startX, lineY, el.letterSpacing, false, true);
+          ctx.restore();
+        }
+      });
+    }
+
+    function drawChars(text, startX, y, sp, stroke, fill) {
+      let curX = startX;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const w = ctx.measureText(c).width;
+        if (stroke) ctx.strokeText(c, curX, y);
+        if (fill)   ctx.fillText(c, curX, y);
+        curX += w + sp;
+      }
+    }
+
+    function drawBounds(el) {
+      const b = getBounds(el);
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(b.x - 10, b.y - 10, b.w + 20, b.h + 20);
+
+      ctx.fillStyle = '#0284c7';
+      const pts = [
+        [b.x - 10, b.y - 10],
+        [b.x + b.w + 10, b.y - 10],
+        [b.x - 10, b.y + b.h + 10],
+        [b.x + b.w + 10, b.y + b.h + 10]
+      ];
+      pts.forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function getBounds(el) {
+      if (el.type === 'text') {
+        ctx.save();
+        ctx.font = `900 ${el.fontSize}px ${el.fontFamily}`;
+        const lines = el.text.split('\n');
+        const lineHeight = el.fontSize * 1.25;
+        let maxW = 0;
+        lines.forEach(line => {
+          let w = 0;
+          for (let i = 0; i < line.length; i++) {
+            w += ctx.measureText(line[i]).width + (i < line.length - 1 ? el.letterSpacing : 0);
+          }
+          if (w > maxW) maxW = w;
+        });
+        ctx.restore();
+
+        const totalH = lineHeight * lines.length;
+        let boxX = el.x;
+        if (!el.textAlign || el.textAlign === 'center') boxX = el.x - maxW / 2;
+        else if (el.textAlign === 'right') boxX = el.x - maxW;
+
+        return { x: boxX, y: el.y - totalH / 2, w: maxW, h: totalH };
+      } else if (el.type === 'image') {
+        return { x: el.x - el.width / 2, y: el.y - el.height / 2, w: el.width, h: el.height };
+      }
+      return { x: 0, y: 0, w: 0, h: 0 };
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * (canvas.width / r.width),
+        y: (e.clientY - r.top) * (canvas.height / r.height)
+      };
+    }
+
+    /* ==========================================================
+       QRコード追加ヘルパー
+    ========================================================== */
+    function generateAndInsertQr(textData) {
+      const dummy = document.getElementById('qrDummy');
+      dummy.innerHTML = '';
+      new QRCode(dummy, { text: textData, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.H });
+
+      setTimeout(() => {
+        const imgTag = dummy.querySelector('img');
+        if (imgTag && imgTag.src) {
+          const img = new Image();
+          img.onload = () => {
+            const size = currentMode === 'card' ? 140 : 320;
+            const cur = getActiveData();
+            const newEl = {
+              id: 'qr_' + Date.now(),
+              type: 'image',
+              img: img,
+              x: canvas.width / 2,
+              y: canvas.height / 2,
+              width: size,
+              height: size
+            };
+            cur.elements.push(newEl);
+            selectedId = newEl.id;
+            syncUI();
+            render();
+          };
+          img.src = imgTag.src;
+        }
+      }, 100);
+    }
+
+    /* ==========================================================
+       イベントリスナー登録
+    ========================================================== */
+    function bindEvents() {
+      const popBtn = document.getElementById('modePopBtn');
+      const cardBtn = document.getElementById('modeCardBtn');
+      const popSec = document.getElementById('popMenuSection');
+      const cardSec = document.getElementById('cardMenuSection');
+      const cardTopBar = document.getElementById('cardTopBar');
+
+      popBtn.onclick = () => {
+        currentMode = 'pop';
+        popBtn.className = 'mode-btn active-pop';
+        cardBtn.className = 'mode-btn';
+        popSec.style.display = 'block';
+        cardSec.style.display = 'none';
+        cardTopBar.style.display = 'none';
+        selectedId = dataStore.pop.elements.length > 0 ? dataStore.pop.elements[dataStore.pop.elements.length - 1].id : null;
+        resizeCanvas();
+        syncUI();
+        render();
+      };
+
+      cardBtn.onclick = () => {
+        currentMode = 'card';
+        cardBtn.className = 'mode-btn active-card';
+        popBtn.className = 'mode-btn';
+        cardSec.style.display = 'block';
+        popSec.style.display = 'none';
+        cardTopBar.style.display = 'flex';
+        const cur = getActiveData();
+        selectedId = cur.elements.length > 0 ? cur.elements[cur.elements.length - 1].id : null;
+        resizeCanvas();
+        syncUI();
+        render();
+      };
+
+      document.querySelectorAll('.pop-size-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          document.querySelectorAll('.pop-size-btn').forEach(b => b.classList.remove('active-size'));
+          e.target.classList.add('active-size');
+          currentPopSize = e.target.getAttribute('data-size');
+          resizeCanvas();
+          render();
+        };
+      });
+
+      document.getElementById('cardOrientH').onclick = () => {
+        document.getElementById('cardOrientH').classList.add('active');
+        document.getElementById('cardOrientV').classList.remove('active');
+        currentCardOrient = 'h';
+        resizeCanvas();
+        render();
+      };
+      document.getElementById('cardOrientV').onclick = () => {
+        document.getElementById('cardOrientV').classList.add('active');
+        document.getElementById('cardOrientH').classList.remove('active');
+        currentCardOrient = 'v';
+        resizeCanvas();
+        render();
+      };
+
+      document.getElementById('cardSideFront').onclick = () => {
+        document.getElementById('cardSideFront').classList.add('active');
+        document.getElementById('cardSideBack').classList.remove('active');
+        currentCardSide = 'front';
+        selectedId = null;
+        resizeCanvas();
+        syncUI();
+        render();
+      };
+      document.getElementById('cardSideBack').onclick = () => {
+        document.getElementById('cardSideBack').classList.add('active');
+        document.getElementById('cardSideFront').classList.remove('active');
+        currentCardSide = 'back';
+        selectedId = null;
+        resizeCanvas();
+        syncUI();
+        render();
+      };
+
+      // 名刺テンプレート適用
+      document.getElementById('applyCardTemplateBtn').onclick = () => {
+        const comp = document.getElementById('cdCompany').value.trim() || '株式会社サンプル';
+        const tit = document.getElementById('cdTitle').value.trim() || '代表取締役 / 店主';
+        const nm = document.getElementById('cdName').value.trim() || '山田  太郎';
+        const tel = document.getElementById('cdTel').value.trim() || '000-0000-0000';
+        const cont = document.getElementById('cdContact').value.trim() || '〒000-0000 〇〇県〇〇市本町1-2-3';
+
+        const cur = getActiveData();
+        cur.elements = [];
+
+        if (currentCardOrient === 'h') {
+          cur.elements.push({
+            id: 'cd_1', type: 'text', text: comp, x: 100, y: 140, textAlign: 'left',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 32, fillColor: '#1e293b', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_2', type: 'text', text: tit, x: 100, y: 240, textAlign: 'left',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 22, fillColor: '#64748b', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_3', type: 'text', text: nm, x: 100, y: 330, textAlign: 'left',
+            fontFamily: "'Noto Serif JP', serif", fontSize: 56, fillColor: '#0f172a', letterSpacing: 8,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_tel', type: 'text', text: 'TEL: ' + tel, x: 100, y: 460, textAlign: 'left',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 28, fillColor: '#047857', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_4', type: 'text', text: cont, x: 100, y: 540, textAlign: 'left',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 18, fillColor: '#475569', letterSpacing: 1,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+        } else {
+          cur.elements.push({
+            id: 'cd_1', type: 'text', text: comp, x: 325, y: 150, textAlign: 'center',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 26, fillColor: '#1e293b', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_2', type: 'text', text: tit, x: 325, y: 280, textAlign: 'center',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 22, fillColor: '#64748b', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_3', type: 'text', text: nm, x: 325, y: 380, textAlign: 'center',
+            fontFamily: "'Noto Serif JP', serif", fontSize: 54, fillColor: '#0f172a', letterSpacing: 8,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_tel', type: 'text', text: 'TEL: ' + tel, x: 325, y: 780, textAlign: 'center',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 26, fillColor: '#047857', letterSpacing: 2,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+          cur.elements.push({
+            id: 'cd_4', type: 'text', text: cont, x: 325, y: 880, textAlign: 'center',
+            fontFamily: "'Noto Sans JP', sans-serif", fontSize: 18, fillColor: '#475569', letterSpacing: 1,
+            outlineOnly: false, stroke1Width: 0, stroke2Width: 0, shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#fff', stroke1Color:'#fff', stroke2Color:'#fff', shadowColor:'#000'
+          });
+        }
+
+        selectedId = 'cd_tel';
+        syncUI();
+        render();
+      };
+
+      // 電話番号テキスト追加ハンドラ
+      const addTelHandler = () => {
+        const cur = getActiveData();
+        const telVal = (document.getElementById('cdTel') && document.getElementById('cdTel').value.trim()) || '000-0000-0000';
+        const fontSize = currentMode === 'card' ? 28 : 110;
+        const newEl = {
+          id: 'tel_' + Date.now(),
+          type: 'text',
+          text: 'TEL: ' + telVal,
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          textAlign: 'center',
+          fontFamily: "'Noto Sans JP', sans-serif",
+          fontSize: fontSize,
+          fillColor: '#047857',
+          outlineOnly: false,
+          letterSpacing: 2,
+          stroke1Color: '#ffffff',
+          stroke1Width: currentMode === 'card' ? 0 : 8,
+          stroke2Color: '#000000',
+          stroke2Width: 0,
+          shadowColor: '#000000',
+          shadowOffset: 0,
+          shadowBlur: 0,
+          badge: false,
+          badgeColor: '#18181b'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      document.getElementById('addTelBtn').onclick = addTelHandler;
+      document.getElementById('addCardTelBtn').onclick = addTelHandler;
+
+      // QRコード（WEBサイト用）
+      document.getElementById('addQrBtn').onclick = () => {
+        const url = document.getElementById('qrInput').value.trim() || 'https://example.com';
+        generateAndInsertQr(url);
+      };
+
+      // QRコード（電話発信用 tel:）
+      document.getElementById('addTelQrBtn').onclick = () => {
+        const rawTel = (document.getElementById('cdTel') && document.getElementById('cdTel').value.trim()) || '000-0000-0000';
+        const cleanTel = rawTel.replace(/[^\d+]/g, '');
+        const telUri = 'tel:' + cleanTel;
+        generateAndInsertQr(telUri);
+      };
+
+      // 名刺用シンプル文字追加
+      document.getElementById('addCardPlainBtn').onclick = () => {
+        const cur = getActiveData();
+        const newEl = {
+          id: 'cd_el_' + Date.now(),
+          type: 'text',
+          text: '追加テキスト',
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          textAlign: 'center',
+          fontFamily: "'Noto Sans JP', sans-serif",
+          fontSize: 28,
+          fillColor: '#1e293b',
+          outlineOnly: false,
+          letterSpacing: 2,
+          stroke1Color: '#ffffff',
+          stroke1Width: 0,
+          stroke2Color: '#000000',
+          stroke2Width: 0,
+          shadowColor: '#000000',
+          shadowOffset: 0,
+          shadowBlur: 0,
+          badge: false,
+          badgeColor: '#18181b'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      // 背景色・画像
+      document.getElementById('bgColorInput').oninput = (e) => {
+        getActiveData().bgColor = e.target.value;
+        render();
+      };
+      document.getElementById('bgFileInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => { getActiveData().bgImage = img; render(); };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      viewport.ondragover = (e) => e.preventDefault();
+      viewport.ondrop = (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => { getActiveData().bgImage = img; render(); };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      // POP用文字追加ボタン群
+      document.getElementById('addPlainBtn').onclick = () => {
+        const cur = getActiveData();
+        const newEl = {
+          id: 'el_' + Date.now(), type: 'text', text: 'シンプルな素文字',
+          x: canvas.width / 2, y: canvas.height / 2, textAlign: 'center',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 120, fillColor: '#1e293b',
+          outlineOnly: false, letterSpacing: 2, stroke1Color: '#ffffff', stroke1Width: 0,
+          stroke2Color: '#000000', stroke2Width: 0, shadowColor: '#000000', shadowOffset: 0, shadowBlur: 0, badge: false, badgeColor: '#18181b'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      document.getElementById('addMainBtn').onclick = () => {
+        const cur = getActiveData();
+        const newEl = {
+          id: 'el_' + Date.now(), type: 'text', text: '本日の超目玉！',
+          x: canvas.width / 2, y: canvas.height / 2, textAlign: 'center',
+          fontFamily: "'Dela Gothic One', sans-serif", fontSize: 170, fillColor: '#ffff00',
+          outlineOnly: false, letterSpacing: 4, stroke1Color: '#ef4444', stroke1Width: 16,
+          stroke2Color: '#000000', stroke2Width: 28, shadowColor: '#000000', shadowOffset: 14, shadowBlur: 8, badge: false, badgeColor: '#18181b'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      document.getElementById('addSubBtn').onclick = () => {
+        const cur = getActiveData();
+        const newEl = {
+          id: 'el_' + Date.now(), type: 'text', text: '大人気につき緊急再入荷！',
+          x: canvas.width / 2, y: canvas.height / 2, textAlign: 'center',
+          fontFamily: "'Noto Sans JP', sans-serif", fontSize: 90, fillColor: '#ffffff',
+          outlineOnly: false, letterSpacing: 6, stroke1Color: '#2563eb', stroke1Width: 12,
+          stroke2Color: '#ffffff', stroke2Width: 0, shadowColor: '#000000', shadowOffset: 8, shadowBlur: 8, badge: false, badgeColor: '#1d4ed8'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      document.getElementById('addPriceBtn').onclick = () => {
+        const cur = getActiveData();
+        const newEl = {
+          id: 'el_' + Date.now(), type: 'text', text: '半額 ¥1,480 (税込)',
+          x: canvas.width / 2, y: canvas.height / 2, textAlign: 'center',
+          fontFamily: "'Dela Gothic One', sans-serif", fontSize: 130, fillColor: '#ffffff',
+          outlineOnly: false, letterSpacing: 2, stroke1Color: '#b91c1c', stroke1Width: 14,
+          stroke2Color: '#000000', stroke2Width: 24, shadowColor: '#000000', shadowOffset: 12, shadowBlur: 6, badge: true, badgeColor: '#dc2626'
+        };
+        cur.elements.push(newEl);
+        selectedId = newEl.id;
+        syncUI();
+        render();
+      };
+
+      document.getElementById('btnResetDeco').onclick = () => {
+        const cur = getActiveData();
+        const el = cur.elements.find(item => item.id === selectedId);
+        if (!el || el.type !== 'text') return;
+        el.stroke1Width = 0; el.stroke2Width = 0; el.shadowOffset = 0; el.shadowBlur = 0;
+        el.badge = false; el.outlineOnly = false;
+        if (el.fillColor === '#ffff00' || el.fillColor === '#ffffff') el.fillColor = '#1e293b';
+        syncUI();
+        render();
+      };
+
+      document.getElementById('delBtn').onclick = () => {
+        if (!selectedId) return;
+        const cur = getActiveData();
+        cur.elements = cur.elements.filter(el => el.id !== selectedId);
+        selectedId = cur.elements.length > 0 ? cur.elements[cur.elements.length - 1].id : null;
+        syncUI();
+        render();
+      };
+
+      canvas.onmousedown = (e) => {
+        const p = getPos(e);
+        const cur = getActiveData();
+        let hit = null;
+        for (let i = cur.elements.length - 1; i >= 0; i--) {
+          const el = cur.elements[i];
+          const b = getBounds(el);
+          const pad = Math.max(20, (el.fontSize || 30) * 0.2);
+          if (p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) {
+            hit = el;
+            break;
+          }
+        }
+        if (hit) {
+          selectedId = hit.id;
+          isDragging = true;
+          dragStartX = p.x;
+          dragStartY = p.y;
+          origX = hit.x;
+          origY = hit.y;
+        } else {
+          selectedId = null;
+        }
+        syncUI();
+        render();
+      };
+
+      window.onmousemove = (e) => {
+        if (!isDragging || !selectedId) return;
+        const p = getPos(e);
+        const cur = getActiveData();
+        const el = cur.elements.find(item => item.id === selectedId);
+        if (el) {
+          el.x = origX + (p.x - dragStartX);
+          el.y = origY + (p.y - dragStartY);
+          render();
+        }
+      };
+
+      window.onmouseup = () => { isDragging = false; };
+
+      const bind = (id, prop, isNum = false, isCheck = false, callback = null) => {
+        document.getElementById(id).oninput = (e) => {
+          const cur = getActiveData();
+          const el = cur.elements.find(item => item.id === selectedId);
+          if (!el) return;
+          if (isCheck) el[prop] = e.target.checked;
+          else if (isNum) el[prop] = parseInt(e.target.value, 10);
+          else el[prop] = e.target.value;
+
+          if (callback) callback(el[prop]);
+          render();
+        };
+      };
+
+      bind('propText', 'text');
+      bind('propFont', 'fontFamily');
+      bind('propFontSize', 'fontSize', true, false, v => { document.getElementById('propFontSizeVal').innerText = v; });
+      bind('propFillColor', 'fillColor');
+      bind('propOutlineOnly', 'outlineOnly', false, true);
+      bind('propLetterSpacing', 'letterSpacing', true, false, v => { document.getElementById('propLetterSpacingVal').innerText = v; });
+      bind('propStroke1Color', 'stroke1Color');
+      bind('propStroke1Width', 'stroke1Width', true);
+      bind('propStroke2Color', 'stroke2Color');
+      bind('propStroke2Width', 'stroke2Width', true);
+      bind('propShadowColor', 'shadowColor');
+      bind('propShadowOffset', 'shadowOffset', true);
+      bind('propShadowBlur', 'shadowBlur', true);
+      bind('propBadge', 'badge', false, true);
+      bind('propBadgeColor', 'badgeColor');
+
+      document.getElementById('exportBtn').onclick = () => {
+        const prev = selectedId;
+        selectedId = null;
+        render();
+        const a = document.createElement('a');
+        const tag = currentMode === 'pop' ? `POP_${currentPopSize}` : `Card_${currentCardOrient}_${currentCardSide}`;
+        a.download = `${tag}_${Date.now()}.png`;
+        a.href = canvas.toDataURL('image/png', 1.0);
+        a.click();
+        selectedId = prev;
+        render();
+      };
+
+      document.getElementById('guideBtn').onclick = () => { document.getElementById('guideModal').style.display = 'flex'; };
+      document.getElementById('closeGuideBtn').onclick = () => { document.getElementById('guideModal').style.display = 'none'; };
+
+      window.onresize = () => { resizeCanvas(); render(); };
+    }
+
+    /* ==========================================================
+       UI値同期
+    ========================================================== */
+    function syncUI() {
+      const cur = getActiveData();
+      const el = cur.elements.find(item => item.id === selectedId);
+      if (!el || el.type !== 'text') return;
+
+      document.getElementById('propText').value = el.text;
+      document.getElementById('propFont').value = el.fontFamily;
+      document.getElementById('propFontSize').value = el.fontSize;
+      document.getElementById('propFontSizeVal').innerText = el.fontSize;
+      document.getElementById('propFillColor').value = el.fillColor.startsWith('#') ? el.fillColor : '#ffff00';
+      document.getElementById('propOutlineOnly').checked = el.outlineOnly;
+      document.getElementById('propLetterSpacing').value = el.letterSpacing;
+      document.getElementById('propLetterSpacingVal').innerText = el.letterSpacing;
+      document.getElementById('propStroke1Color').value = el.stroke1Color.startsWith('#') ? el.stroke1Color : '#dc2626';
+      document.getElementById('propStroke1Width').value = el.stroke1Width;
+      document.getElementById('propStroke2Color').value = el.stroke2Color.startsWith('#') ? el.stroke2Color : '#000000';
+      document.getElementById('propStroke2Width').value = el.stroke2Width;
+      document.getElementById('propShadowColor').value = el.shadowColor.startsWith('#') ? el.shadowColor : '#000000';
+      document.getElementById('propShadowOffset').value = el.shadowOffset;
+      document.getElementById('propShadowBlur').value = el.shadowBlur;
+      document.getElementById('propBadge').checked = el.badge;
+      document.getElementById('propBadgeColor').value = el.badgeColor.startsWith('#') ? el.badgeColor : '#18181b';
+    }
+
+    document.fonts.ready.then(() => { init(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飲食店 利益・価格改定シミュレーター</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fb923c'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M46 28c-3 6 3 10 0 16M64 28c-3 6 3 10 0 16M82 28c-3 6 3 10 0 16' stroke='%23fffaf5' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3Crect x='24' y='60' width='80' height='8' rx='4' fill='%23fffaf5'/%3E%3Cpath d='M30 68c0 22 15 36 34 36s34-14 34-36H30z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --primary: #ea580c;
+      --primary-light: #fff7ed;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --border: #e5e7eb;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #1e293b; font-size: 0.9rem; font-weight: 700; background: #fff; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); transition: all 0.2s; }
+    .back-link:hover { color: var(--primary); border-color: var(--primary); }
+    .storage-badge { font-size: 0.8rem; color: var(--text-muted); background: #fff; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); }
+    header { margin-bottom: 24px; text-align: center; }
+    header h1 { font-size: 1.65rem; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    header p { color: var(--text-muted); font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 840px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card { background: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow); padding: 24px; border: 1px solid var(--border); }
+    .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+    .card-title { font-size: 1.15rem; font-weight: 600; }
+    .btn-reset { background: #f3f4f6; color: #4b5563; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-reset:hover { background: #e5e7eb; }
+    .control-group { margin-bottom: 20px; }
+    .control-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .control-label { font-weight: 600; font-size: 0.95rem; }
+    .control-val { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    input[type="range"] { width: 100%; height: 10px; border-radius: 5px; background: #e2e8f0; outline: none; -webkit-appearance: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); cursor: pointer; }
+    input[type="number"] { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 1.1rem; font-weight: 600; outline: none; }
+    input[type="number"]:focus { border-color: var(--primary); }
+    .metric-hero { border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 20px; transition: all 0.3s ease; }
+    .metric-hero.positive { background-color: var(--success-light); border: 2px solid var(--success); }
+    .metric-hero.negative { background-color: var(--danger-light); border: 2px solid var(--danger); }
+    .metric-hero-label { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .metric-hero-val { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .metric-hero.positive .metric-hero-val { color: var(--success); }
+    .metric-hero.negative .metric-hero-val { color: var(--danger); }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
+    .status-badge.positive { background-color: var(--success); color: #ffffff; }
+    .status-badge.negative { background-color: var(--danger); color: #ffffff; }
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .kpi-card { background-color: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border); }
+    .kpi-card-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-card-val { font-size: 1.2rem; font-weight: 700; color: #1e293b; }
+    .bep-box { background-color: var(--primary-light); border: 1px solid #fed7aa; border-radius: 8px; padding: 16px; }
+    .bep-title { font-size: 0.95rem; font-weight: 700; color: #c2410c; margin-bottom: 8px; }
+    .bep-desc { font-size: 0.9rem; color: #334155; line-height: 1.6; }
+    .bep-highlight { font-weight: 700; color: #9a3412; font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="../member.html#tool-warehouse" class="back-link">← AI業務ツール倉庫へ戻る</a>
+      <span class="storage-badge">🔒 入力データは端末内のみに自動保存されます</span>
+    </nav>
+    <header>
+      <h1>飲食店 利益・価格改定シミュレーター</h1>
+      <p>客単価・客数・原価率・固定費をリアルタイムに連動させて損益を可視化</p>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-title">店舗パラメータ設定</div>
+          <button type="button" class="btn-reset" id="resetBtn">初期値に戻す</button>
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span class="control-label">① 平均客単価</span><span class="control-val" id="valPrice">1,000 円</span></div>
+          <input type="range" id="price" min="500" max="3000" step="50" value="1000">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span class="control-label">② 1日の客数</span><span class="control-val" id="valCustomers">50 人</span></div>
+          <input type="range" id="customers" min="10" max="200" step="1" value="50">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span class="control-label">③ 原価率</span><span class="control-val" id="valCostRate">30 %</span></div>
+          <input type="range" id="costRate" min="10" max="60" step="1" value="30">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span class="control-label">④ 月間営業日数</span><span class="control-val" id="valDays">25 日</span></div>
+          <input type="range" id="days" min="10" max="31" step="1" value="25">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span class="control-label">⑤ 月間固定費（円）</span></div>
+          <input type="number" id="fixedCost" step="10000" min="0" value="600000">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-title">試算結果ダッシュボード</div>
+        </div>
+        <div class="metric-hero" id="profitHero">
+          <div class="metric-hero-label">月間 営業利益</div>
+          <div class="metric-hero-val" id="valOperatingProfit">0 円</div>
+          <span class="status-badge" id="valStatusBadge">黒字達成</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-card-label">月間総売上</div><div class="kpi-card-val" id="valTotalSales">0 円</div></div>
+          <div class="kpi-card"><div class="kpi-card-label">月間粗利益</div><div class="kpi-card-val" id="valGrossProfit">0 円</div></div>
+        </div>
+        <div class="bep-box">
+          <div class="bep-title">損益分岐点（トントンになるライン）</div>
+          <div class="bep-desc" id="bepMessage">計算中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'aigon_food_profit_sim_v1';
+    const DEFAULTS = { price: 1000, customers: 50, costRate: 30, days: 25, fixedCost: 600000 };
+
+    const priceEl = document.getElementById('price'),
+          customersEl = document.getElementById('customers'),
+          costRateEl = document.getElementById('costRate'),
+          daysEl = document.getElementById('days'),
+          fixedCostEl = document.getElementById('fixedCost'),
+          resetBtn = document.getElementById('resetBtn');
+
+    const valPrice = document.getElementById('valPrice'),
+          valCustomers = document.getElementById('valCustomers'),
+          valCostRate = document.getElementById('valCostRate'),
+          valDays = document.getElementById('valDays');
+
+    const valTotalSales = document.getElementById('valTotalSales'),
+          valGrossProfit = document.getElementById('valGrossProfit'),
+          valOperatingProfit = document.getElementById('valOperatingProfit'),
+          profitHero = document.getElementById('profitHero'),
+          valStatusBadge = document.getElementById('valStatusBadge'),
+          bepMessage = document.getElementById('bepMessage');
+
+    const fmt = (num) => Math.round(num).toLocaleString('ja-JP');
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          priceEl.value = saved.price ?? DEFAULTS.price;
+          customersEl.value = saved.customers ?? DEFAULTS.customers;
+          costRateEl.value = saved.costRate ?? DEFAULTS.costRate;
+          daysEl.value = saved.days ?? DEFAULTS.days;
+          fixedCostEl.value = saved.fixedCost ?? DEFAULTS.fixedCost;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          price: priceEl.value,
+          customers: customersEl.value,
+          costRate: costRateEl.value,
+          days: daysEl.value,
+          fixedCost: fixedCostEl.value
+        }));
+      } catch (e) {}
+    }
+
+    function calculate() {
+      const price = parseFloat(priceEl.value) || 0,
+            customers = parseFloat(customersEl.value) || 0,
+            costRatePercent = parseFloat(costRateEl.value) || 0,
+            days = parseFloat(daysEl.value) || 0,
+            fixedCost = parseFloat(fixedCostEl.value) || 0;
+
+      valPrice.textContent = `${fmt(price)} 円`;
+      valCustomers.textContent = `${fmt(customers)} 人`;
+      valCostRate.textContent = `${costRatePercent} %`;
+      valDays.textContent = `${fmt(days)} 日`;
+
+      const costRate = costRatePercent / 100,
+            marginalProfitRate = 1 - costRate;
+      const totalSales = price * customers * days,
+            grossProfit = totalSales * marginalProfitRate,
+            operatingProfit = grossProfit - fixedCost;
+
+      valTotalSales.textContent = `${fmt(totalSales)} 円`;
+      valGrossProfit.textContent = `${fmt(grossProfit)} 円`;
+      valOperatingProfit.textContent = `${fmt(operatingProfit)} 円`;
+
+      profitHero.className = operatingProfit >= 0 ? 'metric-hero positive' : 'metric-hero negative';
+      valStatusBadge.className = operatingProfit >= 0 ? 'status-badge positive' : 'status-badge negative';
+      valStatusBadge.textContent = operatingProfit >= 0 ? '● 黒字運営' : '▲ 赤字警告';
+
+      const marginalProfitPerCustomer = price * marginalProfitRate;
+      if (marginalProfitPerCustomer > 0 && days > 0) {
+        const bepTotal = Math.ceil(fixedCost / marginalProfitPerCustomer),
+              bepDaily = Math.ceil(bepTotal / days),
+              bepSales = Math.ceil(fixedCost / marginalProfitRate);
+        bepMessage.innerHTML = `月間固定費を回収するには、月間売上 <span class="bep-highlight">${fmt(bepSales)} 円</span> が必要です。<br>・必要月間客数：<span class="bep-highlight">${fmt(bepTotal)} 名</span><br>・必要1日客数：<span class="bep-highlight">${fmt(bepDaily)} 名 / 日</span>（現在：${customers} 名）`;
+      } else {
+        bepMessage.innerHTML = `原価率が100%以上のため損益分岐点を計算できません。原価率を下げてください。`;
+      }
+      saveState();
+    }
+
+    [priceEl, customersEl, costRateEl, daysEl, fixedCostEl].forEach(i => i.addEventListener('input', calculate));
+
+    resetBtn.addEventListener('click', () => {
+      priceEl.value = DEFAULTS.price;
+      customersEl.value = DEFAULTS.customers;
+      costRateEl.value = DEFAULTS.costRate;
+      daysEl.value = DEFAULTS.days;
+      fixedCostEl.value = DEFAULTS.fixedCost;
+      calculate();
+    });
+
+    loadState();
+    calculate();
+  </script>
+</body>
+</html>

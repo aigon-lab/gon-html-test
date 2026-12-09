@@ -375,7 +375,7 @@
 
 <div class="top-nav no-print">
   <div class="app-title">🏗️ 建設業向け 見積・請求・領収書作成（インボイス対応）</div>
-  <a href="/tenjiCorp/member.html#tool-warehouse">会員ページへ戻る</a>
+  <a href="../member.html#tool-warehouse">← AI業務ツール倉庫へ戻る</a>
 </div>
 
 <div class="container">
@@ -602,7 +602,6 @@
     } else {
       items[index][field] = value;
     }
-    // 金額セルだけ即時更新
     const rowAmt = Math.round(items[index].qty * items[index].price);
     const amtEl = document.getElementById(`row-amt-${index}`);
     if (amtEl) amtEl.textContent = rowAmt.toLocaleString() + '円';
@@ -657,7 +656,6 @@
       else sub0 += amt;
     });
 
-    // 値引きは10%対象から優先控除
     if (discount > 0) {
       if (sub10 >= discount) {
         sub10 -= discount;
@@ -742,7 +740,6 @@
       `;
     }
 
-    // 最低12行まで空行で整える
     const minRows = 11;
     const currentCount = items.length + (t.discount > 0 ? 1 : 0);
     for (let i = currentCount; i < minRows; i++) {
@@ -866,7 +863,6 @@
       .replace(/"/g, '&quot;');
   }
 
-  // 自社情報保存・読込
   function saveMyInfo() {
     const info = {
       myCompany: document.getElementById('myCompany').value,
@@ -891,7 +887,6 @@
     } catch (e) {}
   }
 
-  // 履歴保存・読込
   function saveDocument() {
     const list = JSON.parse(localStorage.getItem('const_doc_history') || '[]');
     const t = calcTotals();

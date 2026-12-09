@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年末棚卸カウンター｜AIGON.LAB 会員向けツール</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f9;color:#222;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;font-size:18px;line-height:1.7}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+  h1{font-size:26px;color:#1f3a5f;margin:8px 0 4px}
+  h2{font-size:20px;color:#1f3a5f;margin:0 0 10px}
+  .lead{margin:0 0 16px;color:#444}
+  .card{background:#fff;border:1px solid #d9dee6;border-radius:12px;padding:16px;margin-bottom:16px}
+  label{display:block;font-weight:bold;margin:14px 0 4px}
+  .hint{font-size:15px;color:#666;margin:2px 0 0;font-weight:normal}
+  input[type=text],input[type=date]{width:100%;font-size:18px;padding:12px;border:2px solid #b8c2d0;border-radius:8px;background:#fff;font-family:inherit}
+  input:focus{outline:none;border-color:#1f6fbf}
+  .two{display:flex;gap:10px}
+  .two>div{flex:1}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{font-size:18px;min-height:50px;padding:10px 18px;border-radius:10px;border:2px solid #1f6fbf;background:#fff;color:#1f6fbf;font-weight:bold;cursor:pointer;font-family:inherit}
+  button.main{background:#1f6fbf;color:#fff}
+  button.sub{border-color:#9aa5b5;color:#555}
+  button.del{min-height:40px;padding:4px 12px;font-size:15px;border-color:#c0504d;color:#c0504d}
+  .big{font-size:32px;font-weight:bold;color:#1f3a5f}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0}
+  .msg{color:#b3261e;font-weight:bold;margin:10px 0 0}
+  .ok{color:#1b6e3c;font-weight:bold;margin:8px 0 0}
+  .item{border-bottom:1px solid #e3e8ef;padding:10px 0}
+  .item:last-child{border-bottom:none}
+  .item .t{font-weight:bold}
+  .item .m{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .note{font-size:15px;color:#555;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  .hide{display:none}
+  .total{background:#eef5fc;border-color:#9cc3ea}
+  footer{font-size:14px;color:#777;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>年末棚卸カウンター</h1>
+  <p class="lead">12月31日の在庫を、品物ごとに入れていくだけで<b>金額の合計</b>が出ます。食材、材料、商品など、何にでも使えます。</p>
+
+  <div class="card">
+    <h2>① 棚卸をした日</h2>
+    <input type="date" id="day">
+  </div>
+
+  <div class="card">
+    <h2>② 品物を1つずつ入れる</h2>
+    <label for="name">品名<span class="hint">例：豚バラ肉、生コン、ビール瓶</span></label>
+    <input type="text" id="name" placeholder="例：豚バラ肉">
+    <div class="two">
+      <div>
+        <label for="qty">数量<span class="hint">例：3.5</span></label>
+        <input type="text" id="qty" inputmode="decimal" placeholder="例：3.5">
+      </div>
+      <div>
+        <label for="unit">単位<span class="hint">例：kg、本、袋</span></label>
+        <input type="text" id="unit" placeholder="例：kg">
+      </div>
+    </div>
+    <label for="price">1単位あたりの仕入れ値（円）<span class="hint">例：1200（1kgあたり）</span></label>
+    <input type="text" id="price" inputmode="decimal" placeholder="例：1200">
+    <div class="btns">
+      <button class="main" id="btn-add" type="button">一覧に入れる</button>
+      <button class="sub" id="btn-sample" type="button">記入例を入れる</button>
+    </div>
+    <p class="msg hide" id="err"></p>
+  </div>
+
+  <div class="card total">
+    <h2>③ 棚卸の合計</h2>
+    <div class="row"><span>棚卸日</span><span id="day-show">-</span></div>
+    <div class="row"><span>品物の数</span><span id="count">0</span></div>
+    <div class="row"><span>在庫の金額の合計</span><span class="big" id="sum">0円</span></div>
+  </div>
+
+  <div class="card">
+    <h2>④ 入れた品物の一覧</h2>
+    <div id="list"><p class="hint">まだ入っていません。②で「一覧に入れる」を押すと、ここに並びます。</p></div>
+    <div class="btns">
+      <button class="main" id="btn-csv" type="button">表のファイルで保存する</button>
+      <button class="sub" id="btn-copy" type="button">一覧をコピーする</button>
+      <button class="del" id="btn-all" type="button">全部消す</button>
+    </div>
+    <p class="ok hide" id="ok"></p>
+  </div>
+
+  <div class="note">
+    <b>単価の考え方：</b>評価の方法を税務署に届け出ていない個人事業主は、<b>最後に仕入れた値段</b>で計算する方法になります（最終仕入原価法）。迷ったときは、青色申告会の相談窓口や税理士に確認してください。<br>
+    「表のファイル」は、エクセルで開けます。入力した内容は、この機器の中だけに保存されます。外には送られません。
+  </div>
+  <footer>AIGON.LAB 会員向けツール</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'aigonlab_tanaoroshi_v1';
+  var $ = function(id){ return document.getElementById(id); };
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.floor(n + 1e-9).toLocaleString('ja-JP'); }
+  function qtyText(n){ return String(Math.round(n * 1000) / 1000); }
+  function load(){
+    try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.items) return o; } catch(e){}
+    return { day:'', items:[] };
+  }
+  function save(o){ try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
+  function err(t){ var e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+  function defaultDay(){ return new Date().getFullYear() + '-12-31'; }
+  function dayJa(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? (m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日') : '-';
+  }
+  function amountOf(it){ return Math.floor(it.qty * it.price + 1e-9); }
+
+  function render(){
+    var o = load(), box = $('list'), sum = 0;
+    if (!o.items.length){
+      box.innerHTML = '<p class="hint">まだ入っていません。②で「一覧に入れる」を押すと、ここに並びます。</p>';
+    } else {
+      box.innerHTML = '';
+      o.items.forEach(function(it, i){
+        var amt = amountOf(it); sum += amt;
+        var d = document.createElement('div'); d.className = 'item';
+        var t = document.createElement('div'); t.className = 't'; t.textContent = it.name;
+        var m = document.createElement('div'); m.className = 'm';
+        var s = document.createElement('span');
+        s.textContent = qtyText(it.qty) + (it.unit || '') + ' × ' + fmt(it.price) + '円 ＝ ' + fmt(amt) + '円';
+        var b = document.createElement('button'); b.className = 'del'; b.type = 'button'; b.textContent = '消す';
+        b.addEventListener('click', function(){ var x = load(); x.items.splice(i, 1); save(x); render(); });
+        m.appendChild(s); m.appendChild(b); d.appendChild(t); d.appendChild(m); box.appendChild(d);
+      });
+    }
+    $('count').textContent = o.items.length + '品';
+    $('sum').textContent = fmt(sum) + '円';
+    $('day-show').textContent = dayJa($('day').value);
+  }
+
+  function add(){
+    err('');
+    var name = $('name').value.trim();
+    var qty = toNum($('qty').value), price = toNum($('price').value);
+    if (!name){ err('品名を入れてください。'); return; }
+    if (!(qty >= 0)){ err('数量を、数字で入れてください。'); return; }
+    if (!(price >= 0)){ err('仕入れ値を、数字で入れてください。'); return; }
+    var o = load();
+    o.items.push({ name:name, qty:qty, unit:$('unit').value.trim(), price:price });
+    o.day = $('day').value; save(o);
+    ['name','qty','unit','price'].forEach(function(id){ $(id).value = ''; });
+    $('name').focus();
+    render();
+  }
+
+  function sample(){
+    var o = load();
+    o.day = $('day').value;
+    o.items = [
+      { name:'豚バラ肉', qty:3.5, unit:'kg', price:1200 },
+      { name:'キャベツ', qty:6, unit:'玉', price:180 },
+      { name:'ビール（中瓶）', qty:24, unit:'本', price:260 }
+    ];
+    save(o); render();
+    var ok = $('ok'); ok.textContent = '記入例の3品を入れました。「全部消す」で、きれいにできます。'; ok.classList.remove('hide');
+  }
+
+  function textList(){
+    var o = load(), sum = 0;
+    var lines = ['棚卸日：' + dayJa($('day').value), ''];
+    o.items.forEach(function(it){
+      var a = amountOf(it); sum += a;
+      lines.push(it.name + '　' + qtyText(it.qty) + (it.unit || '') + ' × ' + fmt(it.price) + '円 ＝ ' + fmt(a) + '円');
+    });
+    lines.push('', '在庫の金額の合計：' + fmt(sum) + '円');
+    return lines.join('\n');
+  }
+
+  function csv(){
+    var o = load(), rows = [['棚卸日', dayJa($('day').value)], [], ['品名','数量','単位','仕入れ値(円)','金額(円)']], sum = 0;
+    o.items.forEach(function(it){
+      var a = amountOf(it); sum += a;
+      rows.push([it.name, qtyText(it.qty), it.unit || '', Math.floor(it.price), a]);
+    });
+    rows.push([], ['合計', '', '', '', sum]);
+    var body = rows.map(function(r){
+      return r.map(function(c){ c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['﻿' + body], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '棚卸_' + ($('day').value || defaultDay()) + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function showOk(t){ var ok = $('ok'); ok.textContent = t; ok.classList.remove('hide'); }
+
+  var o0 = load();
+  $('day').value = o0.day || defaultDay();
+  $('day').addEventListener('change', function(){ var o = load(); o.day = $('day').value; save(o); render(); });
+  $('btn-add').addEventListener('click', add);
+  $('btn-sample').addEventListener('click', sample);
+  ['name','qty','unit','price'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); add(); } });
+  });
+  $('btn-csv').addEventListener('click', function(){
+    if (!load().items.length){ showOk('まだ品物が入っていません。'); return; }
+    csv(); showOk('表のファイルを保存しました。ダウンロードの場所を見てください。');
+  });
+  $('btn-copy').addEventListener('click', function(){
+    if (!load().items.length){ showOk('まだ品物が入っていません。'); return; }
+    var t = textList();
+    function done(){ showOk('コピーしました。メモ帳などに貼り付けて保管してください。'); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ showOk('コピーできませんでした。「表のファイルで保存する」をお使いください。'); });
+    } else { showOk('コピーできませんでした。「表のファイルで保存する」をお使いください。'); }
+  });
+  $('btn-all').addEventListener('click', function(){
+    if (!load().items.length) return;
+    if (window.confirm('入れた品物を、全部消します。よろしいですか？')){
+      var o = load(); o.items = []; save(o); render(); $('ok').classList.add('hide');
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お客様ノート｜AIGON.LAB 会員向けツール</title>
+<style>
+:root{
+  --ai0:#070b19; --ai1:#0b1330; --ai2:#14214a; --ai3:#1d2f66;
+  --kin:#d9b45a; --kin2:#f1d78f; --kin3:#9c7a2c;
+  --shiro:#f6f2e7; --mute:#b4bccf; --line:rgba(217,180,90,.38);
+  --ok:#62d9a6; --ng:#ff8f86; --aka:#c0332f;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#070b19}
+body{
+  margin:0;min-height:100vh;color:var(--shiro);font-family:var(--gothic);font-size:19px;line-height:1.75;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%,rgba(217,180,90,.20),transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 100%,rgba(61,92,184,.28),transparent 70%),
+    linear-gradient(180deg,var(--ai1),var(--ai0) 85%);
+  background-attachment:fixed;
+}
+/* 七宝のうすい模様 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.10' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='56' cy='0' r='28'/%3E%3Ccircle cx='0' cy='56' r='28'/%3E%3Ccircle cx='56' cy='56' r='28'/%3E%3Ccircle cx='28' cy='28' r='28'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 56px}
+
+/* ヘッダー */
+.top{padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand img{height:34px;width:auto;display:block}
+.brand-text{font-family:var(--mincho);font-weight:700;letter-spacing:.14em;color:var(--kin);font-size:20px}
+.brand-sub{font-size:14px;color:var(--mute);padding-left:12px;border-left:1px solid var(--line)}
+h1{font-family:var(--mincho);font-weight:800;font-size:clamp(30px,7.4vw,42px);line-height:1.25;letter-spacing:.06em;margin:0 0 10px;color:var(--shiro);text-shadow:0 2px 24px rgba(217,180,90,.25)}
+.lead{margin:0;color:#dfe3ee;font-size:18px;max-width:34em}
+
+/* 帳面のような枠 */
+.panel{position:relative;margin:0 0 18px;padding:24px 18px 20px;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  box-shadow:0 14px 40px rgba(0,0,0,.35), inset 0 0 0 4px rgba(7,11,25,.55), inset 0 0 0 5px rgba(217,180,90,.14)}
+.panel::before{content:"";position:absolute;left:18px;top:-1px;width:64px;height:4px;background:linear-gradient(90deg,var(--kin2),var(--kin3));border-radius:0 0 3px 3px}
+.panel h2{font-family:var(--mincho);font-size:23px;font-weight:800;letter-spacing:.05em;margin:0 0 14px;color:var(--kin2)}
+.panel.hero{padding-top:28px}
+
+/* 入力 */
+label.f{display:block;font-weight:700;margin:18px 0 6px;color:var(--shiro)}
+label.f:first-of-type{margin-top:4px}
+.hint{display:block;font-size:15px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.55}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{
+  width:100%;min-height:56px;padding:12px 14px;font-size:20px;font-family:inherit;color:#fff;
+  background:rgba(4,8,22,.72);border:1.5px solid rgba(217,180,90,.42);border-radius:5px;transition:border-color .15s, box-shadow .15s}
+textarea{min-height:120px;line-height:1.65;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--kin) 50%),linear-gradient(135deg,var(--kin) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select option{color:#111;background:#fff}
+input::placeholder,textarea::placeholder{color:rgba(180,188,207,.6)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--kin2);box-shadow:0 0 0 4px rgba(217,180,90,.22)}
+input[type=date]{color-scheme:dark}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+
+/* ボタン：押すと沈む */
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{font-family:inherit;font-size:20px;font-weight:800;letter-spacing:.04em;min-height:58px;padding:10px 24px;border:0;border-radius:6px;cursor:pointer;
+  color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));box-shadow:0 5px 0 var(--kin3),0 10px 18px rgba(0,0,0,.35);
+  transition:transform .08s ease, box-shadow .08s ease, filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--kin3),0 4px 8px rgba(0,0,0,.35)}
+.btn.ghost{color:var(--kin2);background:rgba(217,180,90,.08);border:1.5px solid var(--kin);box-shadow:0 5px 0 rgba(156,122,44,.55)}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(156,122,44,.55)}
+.btn.danger{color:#ffd9d6;background:rgba(192,51,47,.18);border:1.5px solid #d4605b;box-shadow:0 5px 0 rgba(140,40,36,.7)}
+.btn.danger:active{box-shadow:0 1px 0 rgba(140,40,36,.7)}
+.btn.sm{min-height:46px;font-size:17px;padding:6px 16px;box-shadow:0 4px 0 var(--kin3),0 8px 14px rgba(0,0,0,.3)}
+.btn.sm.ghost{box-shadow:0 4px 0 rgba(156,122,44,.55)}
+.btn.sm.danger{box-shadow:0 4px 0 rgba(140,40,36,.7)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--kin2);outline-offset:3px}
+
+/* えらぶボタン */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-family:inherit;font-size:18px;font-weight:700;min-height:52px;padding:8px 18px;border-radius:5px;cursor:pointer;color:var(--shiro);
+  background:rgba(4,8,22,.6);border:1.5px solid rgba(217,180,90,.35);transition:background .12s,border-color .12s,color .12s,transform .08s}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));border-color:var(--kin2)}
+
+/* 数字・行 */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid rgba(217,180,90,.2)}
+.row:last-child{border-bottom:0}
+.row .k{color:#dfe3ee}
+.num{font-family:var(--mincho);font-weight:800;color:var(--kin2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.num.xl{font-size:clamp(36px,10vw,54px);line-height:1.15}
+.num.lg{font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);font-size:15px;color:var(--kin2);background:rgba(217,180,90,.1)}
+.note{margin:18px 0 0;padding:14px 16px;font-size:15.5px;line-height:1.7;color:#e7e9f2;background:rgba(4,8,22,.6);border-left:4px solid var(--kin);border-radius:0 5px 5px 0}
+.msg{color:var(--ng);font-weight:700;margin:14px 0 0}
+.okmsg{color:var(--ok);font-weight:700;margin:14px 0 0}
+.empty{color:var(--mute);margin:6px 0;font-size:17px}
+.hide{display:none!important}
+footer{position:relative;z-index:1;margin-top:26px;font-size:14px;color:var(--mute);line-height:1.7}
+
+/* ふきだし・ダイアログ */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);z-index:60;max-width:92vw;padding:14px 22px;border-radius:6px;font-weight:700;color:var(--shiro);
+  background:rgba(7,11,25,.96);border:1.5px solid var(--kin);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-back{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
+.sheet{width:100%;max-width:640px;max-height:94vh;overflow:auto;margin:auto 0 0;padding:26px 18px 22px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;
+  background:linear-gradient(180deg,var(--ai2),var(--ai1));box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease-out}
+@media(min-width:700px){.sheet-back{align-items:center;padding:24px}.sheet{margin:auto;border-bottom:1px solid var(--line);border-radius:8px}}
+.sheet h2{font-family:var(--mincho);font-size:23px;margin:0 0 12px;color:var(--kin2)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .btn:active{transform:none}
+}
+
+</style>
+<style>
+  .bday{border-color:var(--kin2);background:linear-gradient(180deg,rgba(217,180,90,.2),rgba(217,180,90,.07))}
+  .bday ul{list-style:none;margin:0;padding:0}
+  .bday li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(241,215,143,.35);font-weight:700}
+  .bday li:last-child{border-bottom:0}
+  .bday .today{color:#1b1405;background:var(--kin2);padding:0 10px;border-radius:99px}
+  .card{position:relative;margin:0 0 14px;padding:16px 16px 14px 20px;border:1px solid var(--line);border-radius:5px;background:rgba(4,8,22,.55)}
+  .card::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--kin2),var(--kin3))}
+  .card .nm{font-family:var(--mincho);font-weight:800;font-size:24px;letter-spacing:.04em;overflow-wrap:anywhere}
+  .card .meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+  .card .ln{font-size:17px;margin:4px 0;overflow-wrap:anywhere}
+  .card .ln b{color:var(--kin2)}
+  .card .care{margin:8px 0 0;padding:8px 12px;border-radius:4px;background:rgba(192,51,47,.18);border:1px solid rgba(212,96,91,.7);font-size:17px;overflow-wrap:anywhere}
+  .card .care b{color:#ffb3ad}
+  .card .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .tpl{margin:0 0 14px}
+  .tpl h3{margin:0 0 6px;font-size:18px;color:var(--kin2)}
+  .tpl textarea{min-height:130px}
+  .searchrow{display:grid;grid-template-columns:1fr;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="../AIGON_LAB_logo_gold.png" alt="AIGON.LAB" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-text',textContent:'AIGON.LAB'}))"><span class="brand-sub">会員向けツール</span></div><h1>お客様ノート</h1><p class="lead">好み、誕生日、気をつけることを覚えておきます。お礼の文章も、すぐ作れます。</p></header>
+
+<section class="panel bday hide" id="p-bday">
+  <h2>今月が誕生日の方</h2>
+  <ul id="bday-list"></ul>
+</section>
+
+<section class="panel hero">
+  <h2>お客様を探す・足す</h2>
+  <div class="searchrow">
+    <div><label class="f" for="q" style="margin-top:0">名前や好みで探す</label><input type="search" id="q" placeholder="例：山田"></div>
+    <div><label class="f">ならびかた</label><div class="seg" id="s-sort"><button data-v="name">名前順</button><button data-v="bday">誕生月順</button><button data-v="last">最近来た順</button></div></div>
+  </div>
+  <div class="btns">
+    <button class="btn" id="add" type="button">お客様を足す</button>
+    <button class="btn ghost sm" id="sample" type="button">記入例を入れる</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>お客様の一覧<span class="chip" id="cnt" style="margin-left:10px;vertical-align:middle">0人</span></h2>
+  <div id="list"></div>
+</section>
+
+<section class="panel">
+  <h2>お店の名前とバックアップ</h2>
+  <label class="f" for="shop" style="margin-top:0">お礼の文章の最後に入れる、お店・会社の名前<span class="hint">例：山田食堂　山田太郎</span></label>
+  <input type="text" id="shop" placeholder="例：山田食堂　山田太郎">
+  <div class="btns">
+    <button class="btn sm" id="bk" type="button">バックアップを保存する</button>
+    <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">バックアップを読み込む<input type="file" id="bk-in" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <button class="btn ghost sm" id="csv" type="button">表のファイルで保存する</button>
+  </div>
+  <p class="note">お客様の名前や誕生日は、大切な個人情報です。このノートの内容は、<b>この端末の中だけ</b>に保存され、外には送られません。そのため、端末をかえたり、ブラウザのデータを消したりすると、なくなります。月に1度は「バックアップを保存する」を押して、ファイルを大切に保管してください。</p>
+</section>
+
+<footer>AIGON.LAB 会員向けツール</footer>
+</div>
+<script>
+(function(w){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.round(n + 1e-9).toLocaleString('ja-JP'); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayISO(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jaDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日') : '';
+  }
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  };
+  var reduce = function(){ return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  var toastEl, toastTimer;
+  function toast(msg, ms){
+    if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, ms || 2400);
+  }
+
+  function countUp(el, to, format, ms){
+    format = format || fmt;
+    if (reduce() || !isFinite(to)){ el.textContent = format(to); return; }
+    var from = Number(el.getAttribute('data-v')) || 0, t0 = performance.now(); ms = ms || 650;
+    el.setAttribute('data-v', to);
+    function step(t){
+      var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = format(to);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function confetti(){
+    if (reduce()) return;
+    var c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    var W = c.width = w.innerWidth, H = c.height = w.innerHeight, ctx = c.getContext('2d');
+    var cols = ['#f1d78f', '#d9b45a', '#c0332f', '#f6f2e7', '#5b86e5', '#62d9a6'], ps = [];
+    for (var i = 0; i < 150; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 17 - 4, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function loop(t){
+      var el = t - t0; ctx.clearRect(0, 0, W, H);
+      ps.forEach(function(p){ p.vy += .38; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 3200); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+      if (el < 3300) requestAnimationFrame(loop); else c.remove();
+    })(t0);
+  }
+
+  function downloadBlob(blob, name){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function copyText(t){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); }); }
+    return Promise.resolve(fallback());
+  }
+  function csvDownload(rows, name){
+    var body = rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    downloadBlob(new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' }), name);
+  }
+  function safeName(s){ return String(s || '').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
+
+  // えらぶボタン（1つだけ選ぶ）
+  function seg(el, initial, cb){
+    var cur = initial;
+    function paint(){ $$('button', el).forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === String(cur) ? 'true' : 'false'); }); }
+    $$('button', el).forEach(function(b){ b.type = 'button'; b.addEventListener('click', function(){ cur = b.getAttribute('data-v'); paint(); if (cb) cb(cur); }); });
+    paint();
+    return { get: function(){ return cur; }, set: function(v, silent){ cur = v; paint(); if (!silent && cb) cb(cur); } };
+  }
+
+  // ダイアログ
+  function sheet(title, build){
+    var back = document.createElement('div'); back.className = 'sheet-back';
+    var box = document.createElement('div'); box.className = 'sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var h = document.createElement('h2'); h.textContent = title; box.appendChild(h);
+    back.appendChild(box); document.body.appendChild(back);
+    function close(){ back.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    back.addEventListener('click', function(e){ if (e.target === back) close(); });
+    document.addEventListener('keydown', onKey);
+    build(box, close);
+    return close;
+  }
+
+  w.AG = { $: $, $$: $$, toNum: toNum, fmt: fmt, pad2: pad2, todayISO: todayISO, jaDate: jaDate, store: store, toast: toast, countUp: countUp,
+           confetti: confetti, downloadBlob: downloadBlob, copyText: copyText, csvDownload: csvDownload, safeName: safeName, seg: seg, sheet: sheet, reduce: reduce };
+})(window);
+
+</script>
+<script>
+(function(){
+  var $ = AG.$, KEY = 'aigonlab_okyaku_v1';
+  var data = AG.store.get(KEY, { shop: '', list: [] });
+  var list = data.list, sortKey = 'name';
+  function save(){ data.list = list; AG.store.set(KEY, data); }
+  $('#shop').value = data.shop || '';
+  $('#shop').addEventListener('input', function(){ data.shop = $('#shop').value; save(); });
+  AG.seg($('#s-sort'), 'name', function(v){ sortKey = v; render(); });
+  $('#q').addEventListener('input', render);
+
+  function bd(c){ return c.bm ? c.bm + '月' + (c.bd ? c.bd + '日' : '') : ''; }
+  function render(){
+    var q = $('#q').value.trim().toLowerCase();
+    var arr = list.filter(function(c){ return !q || [c.name, c.likes, c.care, c.memo].join(' ').toLowerCase().indexOf(q) >= 0; });
+    arr.sort(function(a, b){
+      if (sortKey === 'bday'){ var x = (a.bm || 99) * 100 + (a.bd || 0), y = (b.bm || 99) * 100 + (b.bd || 0); return x - y || a.name.localeCompare(b.name, 'ja'); }
+      if (sortKey === 'last') return (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name, 'ja');
+      return a.name.localeCompare(b.name, 'ja');
+    });
+    $('#cnt').textContent = list.length + '人';
+    var box = $('#list'); box.innerHTML = '';
+    if (!arr.length){ var p = document.createElement('p'); p.className = 'empty'; p.textContent = list.length ? '見つかりませんでした。別の言葉で探してみてください。' : 'まだ誰も入っていません。「お客様を足す」を押して、1人目を入れましょう。'; box.appendChild(p); }
+    arr.forEach(function(c){ box.appendChild(card(c)); });
+    renderBday();
+  }
+  function line(label, text, cls){
+    if (!text) return null; var d = document.createElement('div'); d.className = cls || 'ln';
+    var b = document.createElement('b'); b.textContent = label + '：'; d.appendChild(b); d.appendChild(document.createTextNode(text)); return d;
+  }
+  function card(c){
+    var el = document.createElement('article'); el.className = 'card';
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name; el.appendChild(nm);
+    var meta = document.createElement('div'); meta.className = 'meta';
+    if (bd(c)){ var s = document.createElement('span'); s.className = 'chip'; s.textContent = '誕生日 ' + bd(c); meta.appendChild(s); }
+    if (c.last){ var s2 = document.createElement('span'); s2.className = 'chip'; s2.textContent = '最後に来た日 ' + AG.jaDate(c.last); meta.appendChild(s2); }
+    if (meta.children.length) el.appendChild(meta);
+    var l1 = line('好み・よく頼むもの', c.likes); if (l1) el.appendChild(l1);
+    var l2 = line('気をつけること', c.care, 'care'); if (l2) el.appendChild(l2);
+    var l3 = line('メモ', c.memo); if (l3) el.appendChild(l3);
+    var acts = document.createElement('div'); acts.className = 'acts';
+    var b1 = btn('お礼の文章を作る', 'btn sm', function(){ tplSheet(c); });
+    var b2 = btn('なおす', 'btn ghost sm', function(){ formSheet(c); });
+    var b3 = btn('今日来た', 'btn ghost sm', function(){ c.last = AG.todayISO(); save(); render(); AG.toast(c.name + 'さんの「最後に来た日」を、今日にしました。'); });
+    acts.appendChild(b1); acts.appendChild(b3); acts.appendChild(b2); el.appendChild(acts);
+    return el;
+  }
+  function btn(t, cls, fn){ var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.addEventListener('click', fn); return b; }
+
+  function renderBday(){
+    var now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+    var arr = list.filter(function(c){ return Number(c.bm) === m; }).sort(function(a, b){ return (a.bd || 0) - (b.bd || 0); });
+    var ul = $('#bday-list'); ul.innerHTML = '';
+    arr.forEach(function(c){
+      var li = document.createElement('li'); var a = document.createElement('span'); a.textContent = c.name; var b = document.createElement('span');
+      b.textContent = c.bd ? c.bd + '日' : '日にち不明'; if (Number(c.bd) === d){ b.className = 'today'; b.textContent = '今日'; }
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    $('#p-bday').classList.toggle('hide', !arr.length);
+  }
+
+  function field(box, label, hint, el){
+    var l = document.createElement('label'); l.className = 'f'; l.textContent = label;
+    if (hint){ var h = document.createElement('span'); h.className = 'hint'; h.textContent = hint; l.appendChild(h); }
+    box.appendChild(l); box.appendChild(el); return el;
+  }
+  function mk(type, val, ph){ var i = document.createElement('input'); i.type = type; i.value = val || ''; if (ph) i.placeholder = ph; return i; }
+
+  function formSheet(c){
+    var isNew = !c; c = c || { id: Date.now() + Math.random(), name: '', bm: '', bd: '', likes: '', care: '', last: '', memo: '' };
+    AG.sheet(isNew ? 'お客様を足す' : 'お客様の内容をなおす', function(box, close){
+      var name = field(box, 'お名前（ニックネームでもかまいません）', '', mk('text', c.name, '例：山田さん'));
+      var g = document.createElement('div'); g.className = 'grid2';
+      var bm = document.createElement('select'); var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '（わからない）'; bm.appendChild(o0);
+      for (var m = 1; m <= 12; m++){ var o = document.createElement('option'); o.value = m; o.textContent = m + '月'; bm.appendChild(o); } bm.value = c.bm || '';
+      var bdd = document.createElement('select'); var d0 = document.createElement('option'); d0.value = ''; d0.textContent = '（わからない）'; bdd.appendChild(d0);
+      for (var d = 1; d <= 31; d++){ var oo = document.createElement('option'); oo.value = d; oo.textContent = d + '日'; bdd.appendChild(oo); } bdd.value = c.bd || '';
+      var w1 = document.createElement('div'), w2 = document.createElement('div'); field(w1, '誕生月', '', bm); field(w2, '誕生日', '', bdd); g.appendChild(w1); g.appendChild(w2); box.appendChild(g);
+      var likes = field(box, '好み・よく頼むもの', '例：生ビール、塩ラーメン大盛り', mk('text', c.likes));
+      var care = field(box, '気をつけること', '例：エビが苦手、足が悪いので入口に近い席', mk('text', c.care));
+      var last = field(box, '最後に来た日', '', mk('date', c.last));
+      var memo = field(box, 'メモ', '', mk('text', c.memo, '例：お孫さんが来月から小学生'));
+      var e = document.createElement('p'); e.className = 'msg hide'; box.appendChild(e);
+      var bs = document.createElement('div'); bs.className = 'btns';
+      bs.appendChild(btn(isNew ? '足す' : '保存する', 'btn', function(){
+        if (!name.value.trim()){ e.textContent = 'お名前を入れてください。'; e.classList.remove('hide'); return; }
+        c.name = name.value.trim(); c.bm = bm.value; c.bd = bdd.value; c.likes = likes.value.trim(); c.care = care.value.trim(); c.last = last.value; c.memo = memo.value.trim();
+        if (isNew) list.push(c); save(); render(); close(); AG.toast('保存しました。');
+      }));
+      bs.appendChild(btn('やめる', 'btn ghost', close));
+      if (!isNew) bs.appendChild(btn('このお客様を消す', 'btn danger sm', function(){
+        if (window.confirm(c.name + 'さんを、ノートから消します。よろしいですか？')){ list = list.filter(function(x){ return x.id !== c.id; }); save(); render(); close(); }
+      }));
+      box.appendChild(bs); name.focus();
+    });
+  }
+
+  function templates(c){
+    var shop = ($('#shop').value || '').trim(), end = shop ? '\n' + shop : '', nm = c.name + '様';
+    var t1 = nm + '、先日はご来店いただき、ありがとうございました。' + (c.likes ? c.likes + 'を気に入っていただけたようで、うれしかったです。' : '') + 'またお待ちしております。' + end;
+    var t2 = nm + '、お誕生日おめでとうございます。すてきな一年になりますように。近くにお越しの際は、ぜひお立ち寄りください。' + end;
+    var t3 = nm + '、ごぶさたしております。お元気でお過ごしでしょうか。' + (c.last ? '前回は' + AG.jaDate(c.last) + 'にお越しいただきました。' : '') + 'またお会いできるのを、楽しみにしております。' + end;
+    return [['来店のお礼', t1], ['お誕生日のお祝い', t2], ['ごぶさたのごあいさつ', t3]];
+  }
+  function tplSheet(c){
+    AG.sheet(c.name + 'さんへの文章', function(box, close){
+      templates(c).forEach(function(t){
+        var w = document.createElement('div'); w.className = 'tpl';
+        var h = document.createElement('h3'); h.textContent = t[0]; var ta = document.createElement('textarea'); ta.value = t[1];
+        var b = btn('コピーする', 'btn sm', function(){ AG.copyText(ta.value).then(function(ok){ AG.toast(ok ? 'コピーしました。LINEやメールに貼り付けてください。' : 'コピーできませんでした。文章を長押ししてコピーしてください。', 2800); }); });
+        w.appendChild(h); w.appendChild(ta); var bw = document.createElement('div'); bw.className = 'btns'; bw.style.marginTop = '10px'; bw.appendChild(b); w.appendChild(bw); box.appendChild(w);
+      });
+      if (!($('#shop').value || '').trim()){ var n = document.createElement('p'); n.className = 'hint'; n.textContent = '「お店の名前」を下の欄に入れておくと、文章の最後に自動で入ります。'; box.appendChild(n); }
+      var bs = document.createElement('div'); bs.className = 'btns'; bs.appendChild(btn('とじる', 'btn ghost', close)); box.appendChild(bs);
+    });
+  }
+
+  $('#add').addEventListener('click', function(){ formSheet(null); });
+  $('#sample').addEventListener('click', function(){
+    var d = new Date(), m = d.getMonth() + 1;
+    list.push({ id: Date.now() + Math.random(), name: '山田太郎', bm: String(m), bd: String(Math.min(28, d.getDate() + 3)), likes: '生ビール、塩ラーメン大盛り', care: 'エビが苦手', last: AG.todayISO(), memo: '記入例です。不要なときは「なおす」から消せます。' });
+    save(); render(); AG.toast('記入例を1人、入れました。');
+  });
+  $('#bk').addEventListener('click', function(){
+    if (!list.length){ AG.toast('まだ誰も入っていません。'); return; }
+    AG.downloadBlob(new Blob([JSON.stringify({ app: 'okyaku-note', version: 1, shop: data.shop, list: list }, null, 1)], { type: 'application/json' }), 'お客様ノート_バックアップ_' + AG.todayISO() + '.json'); AG.toast('バックアップを保存しました。');
+  });
+  $('#bk-in').addEventListener('change', function(e){
+    var f = e.target.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function(){
+      try {
+        var o = JSON.parse(r.result); if (!o || !Array.isArray(o.list)) throw new Error('x');
+        if (window.confirm('バックアップから、' + o.list.length + '人を読み込みます。いまのノートの内容は、置き換わります。よろしいですか？')){
+          list = o.list.map(function(c){ return { id: c.id || Date.now() + Math.random(), name: String(c.name || ''), bm: String(c.bm || ''), bd: String(c.bd || ''), likes: String(c.likes || ''), care: String(c.care || ''), last: String(c.last || ''), memo: String(c.memo || '') }; });
+          if (o.shop) { data.shop = String(o.shop); $('#shop').value = data.shop; }
+          save(); render(); AG.toast('読み込みました。');
+        }
+      } catch(err){ AG.toast('このファイルは、読み込めませんでした。', 3000); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+  $('#csv').addEventListener('click', function(){
+    if (!list.length){ AG.toast('まだ誰も入っていません。'); return; }
+    var rows = [['お名前','誕生月','誕生日','好み・よく頼むもの','気をつけること','最後に来た日','メモ']];
+    list.forEach(function(c){ rows.push([c.name, c.bm, c.bd, c.likes, c.care, c.last, c.memo]); });
+    AG.csvDownload(rows, 'お客様ノート_' + AG.todayISO() + '.csv'); AG.toast('表のファイルを保存しました。');
+  });
+  render();
+})();
+</script>
+</body>
+</html>

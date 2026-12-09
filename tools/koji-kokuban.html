@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工事写真・電子黒板カメラ｜AIGON.LAB 会員向けツール</title>
+<style>
+:root{
+  --ai0:#070b19; --ai1:#0b1330; --ai2:#14214a; --ai3:#1d2f66;
+  --kin:#d9b45a; --kin2:#f1d78f; --kin3:#9c7a2c;
+  --shiro:#f6f2e7; --mute:#b4bccf; --line:rgba(217,180,90,.38);
+  --ok:#62d9a6; --ng:#ff8f86; --aka:#c0332f;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#070b19}
+body{
+  margin:0;min-height:100vh;color:var(--shiro);font-family:var(--gothic);font-size:19px;line-height:1.75;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%,rgba(217,180,90,.20),transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 100%,rgba(61,92,184,.28),transparent 70%),
+    linear-gradient(180deg,var(--ai1),var(--ai0) 85%);
+  background-attachment:fixed;
+}
+/* 七宝のうすい模様 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.10' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='56' cy='0' r='28'/%3E%3Ccircle cx='0' cy='56' r='28'/%3E%3Ccircle cx='56' cy='56' r='28'/%3E%3Ccircle cx='28' cy='28' r='28'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 56px}
+
+/* ヘッダー */
+.top{padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand img{height:34px;width:auto;display:block}
+.brand-text{font-family:var(--mincho);font-weight:700;letter-spacing:.14em;color:var(--kin);font-size:20px}
+.brand-sub{font-size:14px;color:var(--mute);padding-left:12px;border-left:1px solid var(--line)}
+h1{font-family:var(--mincho);font-weight:800;font-size:clamp(30px,7.4vw,42px);line-height:1.25;letter-spacing:.06em;margin:0 0 10px;color:var(--shiro);text-shadow:0 2px 24px rgba(217,180,90,.25)}
+.lead{margin:0;color:#dfe3ee;font-size:18px;max-width:34em}
+
+/* 帳面のような枠 */
+.panel{position:relative;margin:0 0 18px;padding:24px 18px 20px;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  box-shadow:0 14px 40px rgba(0,0,0,.35), inset 0 0 0 4px rgba(7,11,25,.55), inset 0 0 0 5px rgba(217,180,90,.14)}
+.panel::before{content:"";position:absolute;left:18px;top:-1px;width:64px;height:4px;background:linear-gradient(90deg,var(--kin2),var(--kin3));border-radius:0 0 3px 3px}
+.panel h2{font-family:var(--mincho);font-size:23px;font-weight:800;letter-spacing:.05em;margin:0 0 14px;color:var(--kin2)}
+.panel.hero{padding-top:28px}
+
+/* 入力 */
+label.f{display:block;font-weight:700;margin:18px 0 6px;color:var(--shiro)}
+label.f:first-of-type{margin-top:4px}
+.hint{display:block;font-size:15px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.55}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{
+  width:100%;min-height:56px;padding:12px 14px;font-size:20px;font-family:inherit;color:#fff;
+  background:rgba(4,8,22,.72);border:1.5px solid rgba(217,180,90,.42);border-radius:5px;transition:border-color .15s, box-shadow .15s}
+textarea{min-height:120px;line-height:1.65;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--kin) 50%),linear-gradient(135deg,var(--kin) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select option{color:#111;background:#fff}
+input::placeholder,textarea::placeholder{color:rgba(180,188,207,.6)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--kin2);box-shadow:0 0 0 4px rgba(217,180,90,.22)}
+input[type=date]{color-scheme:dark}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+
+/* ボタン：押すと沈む */
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{font-family:inherit;font-size:20px;font-weight:800;letter-spacing:.04em;min-height:58px;padding:10px 24px;border:0;border-radius:6px;cursor:pointer;
+  color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));box-shadow:0 5px 0 var(--kin3),0 10px 18px rgba(0,0,0,.35);
+  transition:transform .08s ease, box-shadow .08s ease, filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--kin3),0 4px 8px rgba(0,0,0,.35)}
+.btn.ghost{color:var(--kin2);background:rgba(217,180,90,.08);border:1.5px solid var(--kin);box-shadow:0 5px 0 rgba(156,122,44,.55)}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(156,122,44,.55)}
+.btn.danger{color:#ffd9d6;background:rgba(192,51,47,.18);border:1.5px solid #d4605b;box-shadow:0 5px 0 rgba(140,40,36,.7)}
+.btn.danger:active{box-shadow:0 1px 0 rgba(140,40,36,.7)}
+.btn.sm{min-height:46px;font-size:17px;padding:6px 16px;box-shadow:0 4px 0 var(--kin3),0 8px 14px rgba(0,0,0,.3)}
+.btn.sm.ghost{box-shadow:0 4px 0 rgba(156,122,44,.55)}
+.btn.sm.danger{box-shadow:0 4px 0 rgba(140,40,36,.7)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--kin2);outline-offset:3px}
+
+/* えらぶボタン */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-family:inherit;font-size:18px;font-weight:700;min-height:52px;padding:8px 18px;border-radius:5px;cursor:pointer;color:var(--shiro);
+  background:rgba(4,8,22,.6);border:1.5px solid rgba(217,180,90,.35);transition:background .12s,border-color .12s,color .12s,transform .08s}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));border-color:var(--kin2)}
+
+/* 数字・行 */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid rgba(217,180,90,.2)}
+.row:last-child{border-bottom:0}
+.row .k{color:#dfe3ee}
+.num{font-family:var(--mincho);font-weight:800;color:var(--kin2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.num.xl{font-size:clamp(36px,10vw,54px);line-height:1.15}
+.num.lg{font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);font-size:15px;color:var(--kin2);background:rgba(217,180,90,.1)}
+.note{margin:18px 0 0;padding:14px 16px;font-size:15.5px;line-height:1.7;color:#e7e9f2;background:rgba(4,8,22,.6);border-left:4px solid var(--kin);border-radius:0 5px 5px 0}
+.msg{color:var(--ng);font-weight:700;margin:14px 0 0}
+.okmsg{color:var(--ok);font-weight:700;margin:14px 0 0}
+.empty{color:var(--mute);margin:6px 0;font-size:17px}
+.hide{display:none!important}
+footer{position:relative;z-index:1;margin-top:26px;font-size:14px;color:var(--mute);line-height:1.7}
+
+/* ふきだし・ダイアログ */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);z-index:60;max-width:92vw;padding:14px 22px;border-radius:6px;font-weight:700;color:var(--shiro);
+  background:rgba(7,11,25,.96);border:1.5px solid var(--kin);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-back{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
+.sheet{width:100%;max-width:640px;max-height:94vh;overflow:auto;margin:auto 0 0;padding:26px 18px 22px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;
+  background:linear-gradient(180deg,var(--ai2),var(--ai1));box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease-out}
+@media(min-width:700px){.sheet-back{align-items:center;padding:24px}.sheet{margin:auto;border-bottom:1px solid var(--line);border-radius:8px}}
+.sheet h2{font-family:var(--mincho);font-size:23px;margin:0 0 12px;color:var(--kin2)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .btn:active{transform:none}
+}
+
+</style>
+<style>
+  .stage{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#05081a;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+  canvas#cv{display:block;width:100%;height:auto}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .pick label.btn{font-size:18px;padding-left:8px;padding-right:8px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+  .pick input{position:absolute;opacity:0;width:1px;height:1px}
+  .pick label:focus-within{outline:3px solid var(--kin2);outline-offset:3px}
+  .counter{display:flex;gap:12px;align-items:flex-end}
+  .counter>div:first-child{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="../AIGON_LAB_logo_gold.png" alt="AIGON.LAB" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-text',textContent:'AIGON.LAB'}))"><span class="brand-sub">会員向けツール</span></div><h1>工事写真・電子黒板カメラ</h1><p class="lead">写真に、現場名と日付の入った黒板を写し込みます。工事写真の整理が、その場で終わります。</p></header>
+
+<section class="panel hero">
+  <h2>写真をえらぶ</h2>
+  <div class="pick">
+    <label class="btn">カメラでとる<input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <label class="btn ghost">アルバムからえらぶ<input type="file" id="album" accept="image/*"></label>
+  </div>
+  <div class="stage"><canvas id="cv" width="1280" height="960" aria-label="黒板つきの写真のプレビュー"></canvas></div>
+  <p class="hint" style="margin-top:10px" id="photo-hint">写真をえらぶと、ここに黒板が入ります。いまは見本の背景です。</p>
+  <div class="btns">
+    <button class="btn" id="save" type="button">画像を保存する</button>
+    <button class="btn ghost hide" id="share" type="button">共有する</button>
+    <button class="btn ghost" id="next" type="button">次の写真へ</button>
+  </div>
+  <p class="okmsg hide" id="ok"></p>
+</section>
+
+<section class="panel">
+  <h2>黒板に書く内容</h2>
+  <label class="f" for="f-name">工事名<span class="hint">例：山田邸 外壁補修工事</span></label>
+  <input type="text" id="f-name" placeholder="例：山田邸 外壁補修工事">
+  <label class="f" for="f-kind">工種<span class="hint">例：下地補修</span></label>
+  <input type="text" id="f-kind" placeholder="例：下地補修">
+  <label class="f" for="f-place">場所・内容<span class="hint">例：南面 2階 ひび割れ補修</span></label>
+  <input type="text" id="f-place" placeholder="例：南面 2階 ひび割れ補修">
+  <div class="grid2">
+    <div><label class="f" for="f-date">施工日</label><input type="date" id="f-date"></div>
+    <div><label class="f" for="f-no">写真の番号</label><input type="number" id="f-no" min="1" value="1" inputmode="numeric"></div>
+  </div>
+  <label class="f" for="f-who">施工者<span class="hint">例：山田塗装</span></label>
+  <input type="text" id="f-who" placeholder="例：山田塗装">
+  <label class="f" for="f-memo">備考<span class="hint">例：施工前、施工中、施工後</span></label>
+  <input type="text" id="f-memo" placeholder="例：施工前">
+  <div class="btns"><button class="btn ghost sm" id="sample" type="button">記入例を入れる</button><button class="btn ghost sm" id="clear" type="button">書いた内容を消す</button></div>
+</section>
+
+<section class="panel">
+  <h2>黒板のようす</h2>
+  <label class="f" style="margin-top:0">置く場所</label>
+  <div class="seg" id="s-pos"><button data-v="bl">左下</button><button data-v="br">右下</button><button data-v="tl">左上</button><button data-v="tr">右上</button></div>
+  <label class="f">大きさ</label>
+  <div class="seg" id="s-size"><button data-v="s">小さめ</button><button data-v="m">ふつう</button><button data-v="l">大きめ</button></div>
+  <label class="f">黒板の色</label>
+  <div class="seg" id="s-color"><button data-v="green">緑</button><button data-v="black">黒</button><button data-v="white">白</button></div>
+  <p class="note">保存した画像には、黒板が焼き付きます。あとから消すことはできません。元の写真も、スマホに残しておくと安心です。<br>入力した内容は、この端末の中だけに保存されます。</p>
+</section>
+
+<footer>AIGON.LAB 会員向けツール</footer>
+</div>
+<script>
+(function(w){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.round(n + 1e-9).toLocaleString('ja-JP'); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayISO(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jaDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日') : '';
+  }
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  };
+  var reduce = function(){ return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  var toastEl, toastTimer;
+  function toast(msg, ms){
+    if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, ms || 2400);
+  }
+
+  function countUp(el, to, format, ms){
+    format = format || fmt;
+    if (reduce() || !isFinite(to)){ el.textContent = format(to); return; }
+    var from = Number(el.getAttribute('data-v')) || 0, t0 = performance.now(); ms = ms || 650;
+    el.setAttribute('data-v', to);
+    function step(t){
+      var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = format(to);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function confetti(){
+    if (reduce()) return;
+    var c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    var W = c.width = w.innerWidth, H = c.height = w.innerHeight, ctx = c.getContext('2d');
+    var cols = ['#f1d78f', '#d9b45a', '#c0332f', '#f6f2e7', '#5b86e5', '#62d9a6'], ps = [];
+    for (var i = 0; i < 150; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 17 - 4, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function loop(t){
+      var el = t - t0; ctx.clearRect(0, 0, W, H);
+      ps.forEach(function(p){ p.vy += .38; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 3200); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+      if (el < 3300) requestAnimationFrame(loop); else c.remove();
+    })(t0);
+  }
+
+  function downloadBlob(blob, name){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function copyText(t){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); }); }
+    return Promise.resolve(fallback());
+  }
+  function csvDownload(rows, name){
+    var body = rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    downloadBlob(new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' }), name);
+  }
+  function safeName(s){ return String(s || '').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
+
+  // えらぶボタン（1つだけ選ぶ）
+  function seg(el, initial, cb){
+    var cur = initial;
+    function paint(){ $$('button', el).forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === String(cur) ? 'true' : 'false'); }); }
+    $$('button', el).forEach(function(b){ b.type = 'button'; b.addEventListener('click', function(){ cur = b.getAttribute('data-v'); paint(); if (cb) cb(cur); }); });
+    paint();
+    return { get: function(){ return cur; }, set: function(v, silent){ cur = v; paint(); if (!silent && cb) cb(cur); } };
+  }
+
+  // ダイアログ
+  function sheet(title, build){
+    var back = document.createElement('div'); back.className = 'sheet-back';
+    var box = document.createElement('div'); box.className = 'sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var h = document.createElement('h2'); h.textContent = title; box.appendChild(h);
+    back.appendChild(box); document.body.appendChild(back);
+    function close(){ back.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    back.addEventListener('click', function(e){ if (e.target === back) close(); });
+    document.addEventListener('keydown', onKey);
+    build(box, close);
+    return close;
+  }
+
+  w.AG = { $: $, $$: $$, toNum: toNum, fmt: fmt, pad2: pad2, todayISO: todayISO, jaDate: jaDate, store: store, toast: toast, countUp: countUp,
+           confetti: confetti, downloadBlob: downloadBlob, copyText: copyText, csvDownload: csvDownload, safeName: safeName, seg: seg, sheet: sheet, reduce: reduce };
+})(window);
+
+</script>
+<script>
+(function(){
+  var $ = AG.$, KEY = 'aigonlab_kokuban_v1';
+  var img = null, blobCache = null;
+  var fields = ['name','kind','place','date','no','who','memo'];
+  var opts = AG.store.get(KEY + '_opts', { pos:'bl', size:'m', color:'green' });
+  var saved = AG.store.get(KEY, {});
+  fields.forEach(function(k){ if (saved[k] != null) $('#f-' + k).value = saved[k]; });
+  if (!$('#f-date').value) $('#f-date').value = AG.todayISO();
+  if (!$('#f-no').value) $('#f-no').value = 1;
+
+  var sPos = AG.seg($('#s-pos'), opts.pos, function(){ saveOpts(); draw(); });
+  var sSize = AG.seg($('#s-size'), opts.size, function(){ saveOpts(); draw(); });
+  var sColor = AG.seg($('#s-color'), opts.color, function(){ saveOpts(); draw(); });
+  function saveOpts(){ AG.store.set(KEY + '_opts', { pos:sPos.get(), size:sSize.get(), color:sColor.get() }); }
+  function saveFields(){ var o = {}; fields.forEach(function(k){ o[k] = $('#f-' + k).value; }); AG.store.set(KEY, o); }
+
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var FONT = '"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';
+
+  function drawScene(W, H){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2b3d73'); g.addColorStop(.62, '#5b6a93'); g.addColorStop(.62, '#6b6258'); g.addColorStop(1, '#3c362f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '600 ' + Math.round(W * .028) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('写真をえらぶと、ここに写ります', W / 2, H * .36); ctx.textAlign = 'left';
+  }
+
+  function fitText(text, maxW, size, weight){
+    var s = size;
+    ctx.font = weight + ' ' + s + 'px ' + FONT;
+    while (ctx.measureText(text).width > maxW && s > size * .5){ s -= 1; ctx.font = weight + ' ' + s + 'px ' + FONT; }
+    return s;
+  }
+
+  function drawBoard(W, H){
+    var rows = [['工事名', $('#f-name').value.trim() || '（工事名）'], ['工種', $('#f-kind').value.trim()], ['場所', $('#f-place').value.trim()],
+                ['日付', AG.jaDate($('#f-date').value)], ['施工者', $('#f-who').value.trim()], ['備考', $('#f-memo').value.trim()]]
+               .filter(function(r, i){ return i === 0 || i === 3 || r[1]; });
+    var no = $('#f-no').value.trim();
+    var frac = { s:.30, m:.38, l:.48 }[sSize.get()];
+    var bw = Math.round(Math.min(W, H * 1.35) * frac * (W >= H ? 1 : 1.25));
+    bw = Math.min(bw, Math.round(W * .92));
+    var rowH = Math.round(bw * .15), frame = Math.max(6, Math.round(bw * .026));
+    var bh = rowH * rows.length + frame * 2, m = Math.round(W * .03);
+    var x = sPos.get().charAt(1) === 'l' ? m : W - bw - m;
+    var y = sPos.get().charAt(0) === 't' ? m : H - bh - m;
+    var col = sColor.get();
+    var bg = { green:'#1f5a3a', black:'#1a1d1b', white:'#f7f7f2' }[col];
+    var ink = col === 'white' ? '#161616' : '#f4f4ea';
+    var line = col === 'white' ? 'rgba(20,20,20,.55)' : 'rgba(244,244,234,.65)';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = bw * .04; ctx.shadowOffsetY = bw * .015;
+    ctx.fillStyle = '#c79a5b'; ctx.fillRect(x, y, bw, bh);
+    ctx.restore();
+    ctx.fillStyle = bg; ctx.fillRect(x + frame, y + frame, bw - frame * 2, bh - frame * 2);
+    ctx.strokeStyle = line; ctx.lineWidth = Math.max(1.5, bw * .004);
+    var labW = Math.round(bw * .22), ix = x + frame, iw = bw - frame * 2;
+    rows.forEach(function(r, i){
+      var ry = y + frame + i * rowH;
+      if (i > 0){ ctx.beginPath(); ctx.moveTo(ix, ry); ctx.lineTo(ix + iw, ry); ctx.stroke(); }
+      ctx.fillStyle = ink; ctx.textBaseline = 'middle';
+      var ls = fitText(r[0], labW - 12, Math.round(rowH * .46), 600);
+      ctx.fillStyle = col === 'white' ? 'rgba(22,22,22,.7)' : 'rgba(244,244,234,.82)';
+      ctx.fillText(r[0], ix + 10, ry + rowH / 2 + 1);
+      var vs = fitText(r[1], iw - labW - 16, Math.round(rowH * .56), 700);
+      ctx.fillStyle = ink; ctx.fillText(r[1], ix + labW + 8, ry + rowH / 2 + 1);
+    });
+    ctx.beginPath(); ctx.moveTo(ix + labW, y + frame); ctx.lineTo(ix + labW, y + bh - frame); ctx.stroke();
+    if (no){
+      var d = Math.round(rowH * .78), cx = x + bw - d * .45, cy = y + d * .45;
+      ctx.fillStyle = '#c0332f'; ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '800 ' + Math.round(d * .52) + 'px ' + FONT; ctx.fillText(no, cx, cy + 1); ctx.textAlign = 'left';
+    }
+  }
+
+  function draw(){
+    var W, H;
+    if (img){
+      var s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      W = Math.round(img.naturalWidth * s); H = Math.round(img.naturalHeight * s);
+      if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+      ctx.drawImage(img, 0, 0, W, H);
+    } else {
+      W = 1280; H = 960; if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+      drawScene(W, H);
+    }
+    drawBoard(W, H);
+    blobCache = null;
+  }
+
+  function load(file){
+    if (!file) return;
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){ img = im; $('#photo-hint').textContent = '写真を入れました。下の黒板の内容を書き換えると、すぐ反映されます。'; draw(); setTimeout(function(){ URL.revokeObjectURL(url); }, 3000); };
+    im.onerror = function(){ AG.toast('この写真は読み込めませんでした。別の写真をためしてください。', 3200); };
+    im.src = url;
+  }
+  $('#cam').addEventListener('change', function(e){ load(e.target.files[0]); e.target.value = ''; });
+  $('#album').addEventListener('change', function(e){ load(e.target.files[0]); e.target.value = ''; });
+
+  fields.forEach(function(k){ $('#f-' + k).addEventListener('input', function(){ saveFields(); draw(); }); });
+
+  function fileName(){
+    var base = AG.safeName($('#f-name').value) || '現場';
+    var n = AG.pad2(Number($('#f-no').value) || 1);
+    return base + '_' + ($('#f-date').value || AG.todayISO()) + '_' + n + '.jpg';
+  }
+  function toBlob(cb){ if (blobCache) return cb(blobCache); cv.toBlob(function(b){ blobCache = b; cb(b); }, 'image/jpeg', 0.92); }
+  function ok(t){ var o = $('#ok'); o.textContent = t; o.classList.remove('hide'); }
+
+  $('#save').addEventListener('click', function(){
+    toBlob(function(b){ if (!b){ AG.toast('保存できませんでした。もう一度ためしてください。'); return; } AG.downloadBlob(b, fileName()); ok('保存しました。「' + fileName() + '」をダウンロードの場所で見てください。'); });
+  });
+  var canShare = !!(navigator.canShare && navigator.share);
+  if (canShare) $('#share').classList.remove('hide');
+  $('#share').addEventListener('click', function(){
+    toBlob(function(b){
+      var f = new File([b], fileName(), { type: 'image/jpeg' });
+      if (navigator.canShare({ files:[f] })) navigator.share({ files:[f] }).catch(function(){});
+      else AG.toast('この端末では共有できません。「画像を保存する」をお使いください。', 3200);
+    });
+  });
+  $('#next').addEventListener('click', function(){
+    img = null; $('#f-no').value = (Number($('#f-no').value) || 0) + 1; saveFields();
+    $('#photo-hint').textContent = '次の写真をえらんでください。番号が1つ進みました。'; $('#ok').classList.add('hide'); draw();
+    window.scrollTo({ top: 0, behavior: AG.reduce() ? 'auto' : 'smooth' });
+  });
+  $('#sample').addEventListener('click', function(){
+    var v = { name:'山田邸 外壁補修工事', kind:'下地補修', place:'南面 2階 ひび割れ補修', who:'山田塗装', memo:'施工前', no:'1' };
+    Object.keys(v).forEach(function(k){ $('#f-' + k).value = v[k]; }); saveFields(); draw();
+  });
+  $('#clear').addEventListener('click', function(){
+    ['name','kind','place','who','memo'].forEach(function(k){ $('#f-' + k).value = ''; }); saveFields(); draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家事按分メーカー｜AIGON.LAB 会員向けツール</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f9;color:#222;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;font-size:18px;line-height:1.7}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+  h1{font-size:26px;color:#1f3a5f;margin:8px 0 4px}
+  h2{font-size:20px;color:#1f3a5f;margin:0 0 10px}
+  .lead{margin:0 0 16px;color:#444}
+  .card{background:#fff;border:1px solid #d9dee6;border-radius:12px;padding:16px;margin-bottom:16px}
+  label{display:block;font-weight:bold;margin:14px 0 4px}
+  .hint{font-size:15px;color:#666;margin:2px 0 0;font-weight:normal}
+  input[type=text],select,textarea{width:100%;font-size:18px;padding:12px;border:2px solid #b8c2d0;border-radius:8px;background:#fff;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#1f6fbf}
+  textarea{min-height:170px;line-height:1.6}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{font-size:18px;min-height:50px;padding:10px 18px;border-radius:10px;border:2px solid #1f6fbf;background:#fff;color:#1f6fbf;font-weight:bold;cursor:pointer;font-family:inherit}
+  button.main{background:#1f6fbf;color:#fff}
+  button.sub{border-color:#9aa5b5;color:#555}
+  button.del{min-height:40px;padding:4px 12px;font-size:15px;border-color:#c0504d;color:#c0504d}
+  .result{background:#eef5fc;border-color:#9cc3ea}
+  .big{font-size:30px;font-weight:bold;color:#1f3a5f}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #cfd8e3}
+  .row:last-child{border-bottom:none}
+  .msg{color:#b3261e;font-weight:bold;margin:10px 0 0}
+  .ok{color:#1b6e3c;font-weight:bold;margin:8px 0 0}
+  .item{border-bottom:1px solid #e3e8ef;padding:10px 0}
+  .item:last-child{border-bottom:none}
+  .item .t{font-weight:bold}
+  .note{font-size:15px;color:#555;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:10px 12px}
+  .hide{display:none}
+  footer{font-size:14px;color:#777;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>家事按分メーカー</h1>
+  <p class="lead">自宅・車・スマホなど、仕事とプライベートが混ざった支払いを、<b>仕事の分だけ</b>経費にするための計算道具です。税務署に聞かれたときの「説明メモ」も出ます。</p>
+
+  <div class="card">
+    <h2>① 入力してください</h2>
+
+    <label for="name">何の支払いですか？
+      <span class="hint">例：自宅の家賃、車のガソリン代、スマホ代</span></label>
+    <input type="text" id="name" placeholder="例：自宅の家賃">
+
+    <label for="total">1年間の支払い合計（円）
+      <span class="hint">例：600000（月5万円なら 50000 × 12）</span></label>
+    <input type="text" id="total" inputmode="decimal" placeholder="例：600000">
+
+    <label for="method">割合の決め方</label>
+    <select id="method">
+      <option value="area">広さで決める（自宅など）</option>
+      <option value="time">使う時間で決める（スマホ・パソコンなど）</option>
+      <option value="distance">走った距離で決める（車）</option>
+      <option value="manual">自分で決める</option>
+    </select>
+
+    <div id="f-area">
+      <label for="a1">仕事に使っている広さ（㎡）<span class="hint">例：10（仕事部屋・作業場の広さ）</span></label>
+      <input type="text" id="a1" inputmode="decimal" placeholder="例：10">
+      <label for="a2">全体の広さ（㎡）<span class="hint">例：50（家全体の広さ）</span></label>
+      <input type="text" id="a2" inputmode="decimal" placeholder="例：50">
+    </div>
+    <div id="f-time" class="hide">
+      <label for="t1">1週間に、仕事で使う時間<span class="hint">例：30（時間）</span></label>
+      <input type="text" id="t1" inputmode="decimal" placeholder="例：30">
+      <label for="t2">1週間に、使う時間の合計<span class="hint">例：50（仕事とプライベートを合わせた時間）</span></label>
+      <input type="text" id="t2" inputmode="decimal" placeholder="例：50">
+    </div>
+    <div id="f-distance" class="hide">
+      <label for="d1">仕事で走った距離（km）<span class="hint">例：6000（1年間）</span></label>
+      <input type="text" id="d1" inputmode="decimal" placeholder="例：6000">
+      <label for="d2">全部で走った距離（km）<span class="hint">例：8000（1年間・メーターの差）</span></label>
+      <input type="text" id="d2" inputmode="decimal" placeholder="例：8000">
+    </div>
+    <div id="f-manual" class="hide">
+      <label for="m1">仕事の割合（％）<span class="hint">例：30</span></label>
+      <input type="text" id="m1" inputmode="decimal" placeholder="例：30">
+      <label for="m2">その割合にした理由<span class="hint">例：仕事は週3日、1日6時間のため</span></label>
+      <input type="text" id="m2" placeholder="例：仕事は週3日、1日6時間のため">
+    </div>
+
+    <div class="btns">
+      <button class="main" id="btn-calc" type="button">計算する</button>
+      <button class="sub" id="btn-sample" type="button">記入例を入れる</button>
+      <button class="sub" id="btn-clear" type="button">入力を消す</button>
+    </div>
+    <p class="msg hide" id="err"></p>
+  </div>
+
+  <div class="card result hide" id="result">
+    <h2>② 計算の結果</h2>
+    <div class="row"><span>仕事の割合</span><span class="big" id="r-pct">-</span></div>
+    <div class="row"><span>経費にできる金額</span><span class="big" id="r-exp">-</span></div>
+    <div class="row"><span>プライベートの分</span><span id="r-priv">-</span></div>
+    <label for="memo">説明メモ（コピーして、保管しておきましょう）</label>
+    <textarea id="memo" readonly></textarea>
+    <div class="btns">
+      <button class="main" id="btn-copy" type="button">メモをコピーする</button>
+      <button class="sub" id="btn-add" type="button">一覧に入れる</button>
+    </div>
+    <p class="ok hide" id="ok"></p>
+  </div>
+
+  <div class="card" id="list-card">
+    <h2>③ 一覧（経費の合計）</h2>
+    <div id="list"><p class="hint">まだ入っていません。②で「一覧に入れる」を押すと、ここに並びます。</p></div>
+    <div class="row" style="margin-top:8px"><span>経費にできる金額の合計</span><span class="big" id="sum">0円</span></div>
+    <div class="btns"><button class="del" id="btn-all" type="button">一覧を全部消す</button></div>
+  </div>
+
+  <div class="note">
+    割合は、<b>実際の使い方に合った根拠</b>があることが大切です。説明メモは、その根拠を残すためのものです。最終的な判断は、青色申告会の相談窓口や税理士に確認してください。<br>
+    入力した内容は、この機器の中だけに保存されます。外には送られません。
+  </div>
+  <footer>AIGON.LAB 会員向けツール</footer>
+</div>
+
+<script>
+(function(){
+  var KEY = 'aigonlab_kajianbun_items_v1';
+  var $ = function(id){ return document.getElementById(id); };
+  var labels = { area:'広さ', time:'使う時間', distance:'走った距離', manual:'自分で決めた割合' };
+  var current = null;
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.floor(n).toLocaleString('ja-JP'); }
+  function today(){
+    var d = new Date();
+    return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+  }
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+  function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+
+  function showFields(){
+    var m = $('method').value;
+    ['area','time','distance','manual'].forEach(function(k){
+      $('f-'+k).classList.toggle('hide', k !== m);
+    });
+    $('result').classList.add('hide');
+    current = null;
+  }
+
+  function err(t){ var e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+
+  function calc(){
+    err('');
+    var name = $('name').value.trim();
+    var total = toNum($('total').value);
+    var m = $('method').value;
+    if (!name){ err('「何の支払いですか？」を入れてください。'); return; }
+    if (!(total > 0)){ err('1年間の支払い合計を、数字で入れてください。'); return; }
+
+    var ratio, basis;
+    if (m === 'manual'){
+      var p = toNum($('m1').value);
+      if (!(p >= 0 && p <= 100)){ err('仕事の割合は、0〜100の数字で入れてください。'); return; }
+      var why = $('m2').value.trim();
+      if (!why){ err('その割合にした理由を入れてください。理由が、あとで説明するときの助けになります。'); return; }
+      ratio = p / 100;
+      basis = '自分で決めた割合です。理由：' + why;
+    } else {
+      var ids = { area:['a1','a2'], time:['t1','t2'], distance:['d1','d2'] }[m];
+      var w = toNum($(ids[0]).value), a = toNum($(ids[1]).value);
+      if (!(w >= 0) || !(a > 0)){ err('2つの数字を、どちらも入れてください。'); return; }
+      if (w > a){ err('仕事の分が、全体より大きくなっています。数字を見直してください。'); return; }
+      ratio = w / a;
+      var u = { area:['仕事に使っている広さ','全体の広さ','㎡'], time:['1週間に仕事で使う時間','1週間に使う時間の合計','時間'], distance:['仕事で走った距離','全部で走った距離','km'] }[m];
+      basis = u[0] + ' ' + w + u[2] + ' ÷ ' + u[1] + ' ' + a + u[2];
+    }
+    var pct = Math.floor(ratio * 1000 + 1e-9) / 10;
+    var exp = Math.floor(total * pct / 100 + 1e-9);
+    var priv = Math.floor(total) - exp;
+
+    current = { name:name, total:Math.floor(total), method:labels[m], basis:basis, pct:pct, exp:exp };
+    $('r-pct').textContent = pct + '％';
+    $('r-exp').textContent = fmt(exp) + '円';
+    $('r-priv').textContent = fmt(priv) + '円';
+    $('memo').value =
+      '【' + name + '】の家事按分の説明メモ\n' +
+      '・年間の支払い合計：' + fmt(total) + '円\n' +
+      '・割合の決め方：' + labels[m] + '\n' +
+      '・根拠：' + basis + '\n' +
+      '・仕事の割合：' + pct + '％\n' +
+      '・経費にする金額：' + fmt(exp) + '円\n' +
+      '・計算した日：' + today();
+    $('result').classList.remove('hide');
+    $('ok').classList.add('hide');
+    $('result').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function renderList(){
+    var items = load(), box = $('list'), sum = 0;
+    if (!items.length){
+      box.innerHTML = '<p class="hint">まだ入っていません。②で「一覧に入れる」を押すと、ここに並びます。</p>';
+    } else {
+      box.innerHTML = '';
+      items.forEach(function(it, i){
+        sum += it.exp;
+        var d = document.createElement('div'); d.className = 'item';
+        var t = document.createElement('div'); t.className = 't'; t.textContent = it.name;
+        var s = document.createElement('div');
+        s.textContent = '仕事の割合 ' + it.pct + '％　→　経費 ' + fmt(it.exp) + '円（支払い合計 ' + fmt(it.total) + '円）';
+        var b = document.createElement('button'); b.className = 'del'; b.type = 'button'; b.textContent = '消す';
+        b.addEventListener('click', function(){ var a = load(); a.splice(i, 1); save(a); renderList(); });
+        d.appendChild(t); d.appendChild(s); d.appendChild(b); box.appendChild(d);
+      });
+    }
+    $('sum').textContent = fmt(sum) + '円';
+  }
+
+  function sample(){
+    $('name').value = '自宅の家賃';
+    $('total').value = '600000';
+    $('method').value = 'area';
+    showFields();
+    $('a1').value = '10';
+    $('a2').value = '50';
+    calc();
+  }
+
+  function clearAll(){
+    ['name','total','a1','a2','t1','t2','d1','d2','m1','m2'].forEach(function(id){ $(id).value = ''; });
+    err(''); $('result').classList.add('hide'); current = null;
+  }
+
+  $('method').addEventListener('change', showFields);
+  $('btn-calc').addEventListener('click', calc);
+  $('btn-sample').addEventListener('click', sample);
+  $('btn-clear').addEventListener('click', clearAll);
+  $('btn-copy').addEventListener('click', function(){
+    var t = $('memo').value, ok = $('ok');
+    function done(){ ok.textContent = 'コピーしました。メモ帳などに貼り付けて保管してください。'; ok.classList.remove('hide'); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ $('memo').select(); document.execCommand('copy'); done(); });
+    } else { $('memo').select(); document.execCommand('copy'); done(); }
+  });
+  $('btn-add').addEventListener('click', function(){
+    if (!current) return;
+    var a = load(); a.push(current); save(a); renderList();
+    var ok = $('ok'); ok.textContent = '一覧に入れました。下の③で確認できます。'; ok.classList.remove('hide');
+  });
+  $('btn-all').addEventListener('click', function(){
+    if (!load().length) return;
+    if (window.confirm('一覧を全部消します。よろしいですか？')){ save([]); renderList(); }
+  });
+
+  showFields();
+  renderList();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>値上げシミュレーター｜AIGON.LAB 会員向けツール</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f9;color:#222;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;font-size:18px;line-height:1.7}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+  h1{font-size:26px;color:#1f3a5f;margin:8px 0 4px}
+  h2{font-size:20px;color:#1f3a5f;margin:0 0 10px}
+  .lead{margin:0 0 16px;color:#444}
+  .card{background:#fff;border:1px solid #d9dee6;border-radius:12px;padding:16px;margin-bottom:16px}
+  label{display:block;font-weight:bold;margin:14px 0 4px}
+  .hint{font-size:15px;color:#666;margin:2px 0 0;font-weight:normal}
+  input[type=text]{width:100%;font-size:18px;padding:12px;border:2px solid #b8c2d0;border-radius:8px;background:#fff;font-family:inherit}
+  input:focus{outline:none;border-color:#1f6fbf}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  button{font-size:18px;min-height:50px;padding:10px 18px;border-radius:10px;border:2px solid #1f6fbf;background:#fff;color:#1f6fbf;font-weight:bold;cursor:pointer;font-family:inherit}
+  button.main{background:#1f6fbf;color:#fff}
+  button.sub{border-color:#9aa5b5;color:#555}
+  .big{font-size:30px;font-weight:bold;color:#1f3a5f}
+  .result{background:#eef5fc;border-color:#9cc3ea}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed #cfd8e3}
+  .row:last-child{border-bottom:none}
+  .msg{color:#b3261e;font-weight:bold;margin:10px 0 0}
+  .answer{font-size:20px;font-weight:bold;line-height:1.6;color:#1f3a5f;margin:0 0 8px}
+  .plus{color:#1b6e3c;font-weight:bold}
+  .minus{color:#b3261e;font-weight:bold}
+  .case{border-bottom:1px solid #e3e8ef;padding:10px 0}
+  .case:last-child{border-bottom:none}
+  .case .h{font-weight:bold}
+  .note{font-size:15px;color:#555;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:10px 12px}
+  .hide{display:none}
+  footer{font-size:14px;color:#777;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>値上げシミュレーター</h1>
+  <p class="lead">値上げをしたとき、お客様が<b>どれくらい減っても、今と同じ利益が残るか</b>を調べます。値上げに踏み切るかどうかの、ひとつの目安になります。</p>
+
+  <div class="card">
+    <h2>① 入力してください</h2>
+    <label for="p0">今の値段（1つあたり・円）<span class="hint">例：800（ラーメン1杯、工事1件など）</span></label>
+    <input type="text" id="p0" inputmode="decimal" placeholder="例：800">
+
+    <label for="c">1つあたりにかかる原価（円）<span class="hint">例：280（材料費など。人件費は入れません）</span></label>
+    <input type="text" id="c" inputmode="decimal" placeholder="例：280">
+
+    <label for="q">1か月に売れる数<span class="hint">例：600（1か月に600杯）</span></label>
+    <input type="text" id="q" inputmode="decimal" placeholder="例：600">
+
+    <label for="p1">値上げ後の値段（1つあたり・円）<span class="hint">例：900</span></label>
+    <input type="text" id="p1" inputmode="decimal" placeholder="例：900">
+
+    <div class="btns">
+      <button class="main" id="btn-calc" type="button">計算する</button>
+      <button class="sub" id="btn-sample" type="button">記入例を入れる</button>
+      <button class="sub" id="btn-clear" type="button">入力を消す</button>
+    </div>
+    <p class="msg hide" id="err"></p>
+  </div>
+
+  <div class="card result hide" id="result">
+    <h2>② 計算の結果</h2>
+    <p class="answer" id="answer"></p>
+    <div class="row"><span>値上げの幅</span><span id="r-up">-</span></div>
+    <div class="row"><span>今の1つあたりの利益</span><span id="r-u0">-</span></div>
+    <div class="row"><span>値上げ後の1つあたりの利益</span><span id="r-u1">-</span></div>
+    <div class="row"><span>今の1か月の利益</span><span class="big" id="r-m0">-</span></div>
+    <div class="row"><span>原価の割合（今 → 値上げ後）</span><span id="r-cr">-</span></div>
+  </div>
+
+  <div class="card hide" id="cases-card">
+    <h2>③ お客様が減ったら？</h2>
+    <p class="hint">値上げ後に、売れる数が減った場合の1か月の利益です。</p>
+    <div id="cases"></div>
+  </div>
+
+  <div class="note">
+    ここでの利益は、<b>売上から原価だけを引いた金額</b>です。家賃や人件費などは入っていません。<br>
+    お客様の反応は、数字だけでは分かりません。値上げの前に、常連のお客様へ理由を伝えることも大切です。<br>
+    入力した内容は、この機器の中だけで計算します。外には送られません。
+  </div>
+  <footer>AIGON.LAB 会員向けツール</footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function yen(n){
+    var r = Math.round(n);
+    return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('ja-JP') + '円';
+  }
+  function one(n){ return String(Math.round(n * 10) / 10); }
+  function err(t){ var e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+
+  function calc(){
+    err('');
+    var p0 = toNum($('p0').value), c = toNum($('c').value), q = toNum($('q').value), p1 = toNum($('p1').value);
+    if (!(p0 > 0)){ err('今の値段を、数字で入れてください。'); return; }
+    if (!(c >= 0)){ err('原価を、数字で入れてください。'); return; }
+    if (!(q > 0)){ err('1か月に売れる数を、数字で入れてください。'); return; }
+    if (!(p1 > 0)){ err('値上げ後の値段を、数字で入れてください。'); return; }
+    if (p0 <= c){ err('今の値段が、原価以下になっています。数字を見直してください。'); return; }
+    if (p1 <= p0){ err('値上げ後の値段は、今の値段より高くしてください。'); return; }
+
+    var u0 = p0 - c, u1 = p1 - c;
+    var m0 = u0 * q;
+    var allowRatio = 1 - (u0 / u1);          // 減っても同じ利益になる割合
+    var allowQty = q * allowRatio;
+    var up = p1 - p0, upPct = up / p0 * 100;
+
+    $('answer').textContent =
+      '売れる数が ' + one(allowRatio * 100) + '％（約' + Math.round(allowQty).toLocaleString('ja-JP') + '個）まで減っても、今と同じ利益が残ります。';
+    $('r-up').textContent = '+' + yen(up) + '（' + one(upPct) + '％）';
+    $('r-u0').textContent = yen(u0);
+    $('r-u1').textContent = yen(u1);
+    $('r-m0').textContent = yen(m0);
+    $('r-cr').textContent = one(c / p0 * 100) + '％ → ' + one(c / p1 * 100) + '％';
+    $('result').classList.remove('hide');
+
+    var box = $('cases'); box.innerHTML = '';
+    [0, 5, 10, 15, 20, 30].forEach(function(r){
+      var qty = q * (1 - r / 100), m1 = u1 * qty, diff = m1 - m0;
+      var d = document.createElement('div'); d.className = 'case';
+      var h = document.createElement('div'); h.className = 'h';
+      h.textContent = r === 0 ? '減らなかった場合' : ('お客様が ' + r + '％ 減った場合（約' + Math.round(qty).toLocaleString('ja-JP') + '個）');
+      var s = document.createElement('div');
+      s.appendChild(document.createTextNode('1か月の利益 ' + yen(m1) + '　'));
+      var sp = document.createElement('span');
+      sp.className = diff >= 0 ? 'plus' : 'minus';
+      sp.textContent = '今より ' + (diff >= 0 ? '+' : '') + yen(diff);
+      s.appendChild(sp);
+      d.appendChild(h); d.appendChild(s); box.appendChild(d);
+    });
+    $('cases-card').classList.remove('hide');
+    $('result').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function sample(){
+    $('p0').value = '800'; $('c').value = '280'; $('q').value = '600'; $('p1').value = '900';
+    calc();
+  }
+  function clearAll(){
+    ['p0','c','q','p1'].forEach(function(id){ $(id).value = ''; });
+    err(''); $('result').classList.add('hide'); $('cases-card').classList.add('hide');
+  }
+  $('btn-calc').addEventListener('click', calc);
+  $('btn-sample').addEventListener('click', sample);
+  $('btn-clear').addEventListener('click', clearAll);
+  ['p0','c','q','p1'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); calc(); } });
+  });
+})();
+</script>
+</body>
+</html>

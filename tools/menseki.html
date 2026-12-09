@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面積かんたん計算｜AIGON.LAB 会員向けツール</title>
+<style>
+:root{
+  --ai0:#070b19; --ai1:#0b1330; --ai2:#14214a; --ai3:#1d2f66;
+  --kin:#d9b45a; --kin2:#f1d78f; --kin3:#9c7a2c;
+  --shiro:#f6f2e7; --mute:#b4bccf; --line:rgba(217,180,90,.38);
+  --ok:#62d9a6; --ng:#ff8f86; --aka:#c0332f;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#070b19}
+body{
+  margin:0;min-height:100vh;color:var(--shiro);font-family:var(--gothic);font-size:19px;line-height:1.75;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%,rgba(217,180,90,.20),transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 100%,rgba(61,92,184,.28),transparent 70%),
+    linear-gradient(180deg,var(--ai1),var(--ai0) 85%);
+  background-attachment:fixed;
+}
+/* 七宝のうすい模様 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.10' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='56' cy='0' r='28'/%3E%3Ccircle cx='0' cy='56' r='28'/%3E%3Ccircle cx='56' cy='56' r='28'/%3E%3Ccircle cx='28' cy='28' r='28'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 56px}
+
+/* ヘッダー */
+.top{padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand img{height:34px;width:auto;display:block}
+.brand-text{font-family:var(--mincho);font-weight:700;letter-spacing:.14em;color:var(--kin);font-size:20px}
+.brand-sub{font-size:14px;color:var(--mute);padding-left:12px;border-left:1px solid var(--line)}
+h1{font-family:var(--mincho);font-weight:800;font-size:clamp(30px,7.4vw,42px);line-height:1.25;letter-spacing:.06em;margin:0 0 10px;color:var(--shiro);text-shadow:0 2px 24px rgba(217,180,90,.25)}
+.lead{margin:0;color:#dfe3ee;font-size:18px;max-width:34em}
+
+/* 帳面のような枠 */
+.panel{position:relative;margin:0 0 18px;padding:24px 18px 20px;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  box-shadow:0 14px 40px rgba(0,0,0,.35), inset 0 0 0 4px rgba(7,11,25,.55), inset 0 0 0 5px rgba(217,180,90,.14)}
+.panel::before{content:"";position:absolute;left:18px;top:-1px;width:64px;height:4px;background:linear-gradient(90deg,var(--kin2),var(--kin3));border-radius:0 0 3px 3px}
+.panel h2{font-family:var(--mincho);font-size:23px;font-weight:800;letter-spacing:.05em;margin:0 0 14px;color:var(--kin2)}
+.panel.hero{padding-top:28px}
+
+/* 入力 */
+label.f{display:block;font-weight:700;margin:18px 0 6px;color:var(--shiro)}
+label.f:first-of-type{margin-top:4px}
+.hint{display:block;font-size:15px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.55}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{
+  width:100%;min-height:56px;padding:12px 14px;font-size:20px;font-family:inherit;color:#fff;
+  background:rgba(4,8,22,.72);border:1.5px solid rgba(217,180,90,.42);border-radius:5px;transition:border-color .15s, box-shadow .15s}
+textarea{min-height:120px;line-height:1.65;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--kin) 50%),linear-gradient(135deg,var(--kin) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select option{color:#111;background:#fff}
+input::placeholder,textarea::placeholder{color:rgba(180,188,207,.6)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--kin2);box-shadow:0 0 0 4px rgba(217,180,90,.22)}
+input[type=date]{color-scheme:dark}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+
+/* ボタン：押すと沈む */
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{font-family:inherit;font-size:20px;font-weight:800;letter-spacing:.04em;min-height:58px;padding:10px 24px;border:0;border-radius:6px;cursor:pointer;
+  color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));box-shadow:0 5px 0 var(--kin3),0 10px 18px rgba(0,0,0,.35);
+  transition:transform .08s ease, box-shadow .08s ease, filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--kin3),0 4px 8px rgba(0,0,0,.35)}
+.btn.ghost{color:var(--kin2);background:rgba(217,180,90,.08);border:1.5px solid var(--kin);box-shadow:0 5px 0 rgba(156,122,44,.55)}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(156,122,44,.55)}
+.btn.danger{color:#ffd9d6;background:rgba(192,51,47,.18);border:1.5px solid #d4605b;box-shadow:0 5px 0 rgba(140,40,36,.7)}
+.btn.danger:active{box-shadow:0 1px 0 rgba(140,40,36,.7)}
+.btn.sm{min-height:46px;font-size:17px;padding:6px 16px;box-shadow:0 4px 0 var(--kin3),0 8px 14px rgba(0,0,0,.3)}
+.btn.sm.ghost{box-shadow:0 4px 0 rgba(156,122,44,.55)}
+.btn.sm.danger{box-shadow:0 4px 0 rgba(140,40,36,.7)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--kin2);outline-offset:3px}
+
+/* えらぶボタン */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-family:inherit;font-size:18px;font-weight:700;min-height:52px;padding:8px 18px;border-radius:5px;cursor:pointer;color:var(--shiro);
+  background:rgba(4,8,22,.6);border:1.5px solid rgba(217,180,90,.35);transition:background .12s,border-color .12s,color .12s,transform .08s}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));border-color:var(--kin2)}
+
+/* 数字・行 */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid rgba(217,180,90,.2)}
+.row:last-child{border-bottom:0}
+.row .k{color:#dfe3ee}
+.num{font-family:var(--mincho);font-weight:800;color:var(--kin2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.num.xl{font-size:clamp(36px,10vw,54px);line-height:1.15}
+.num.lg{font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);font-size:15px;color:var(--kin2);background:rgba(217,180,90,.1)}
+.note{margin:18px 0 0;padding:14px 16px;font-size:15.5px;line-height:1.7;color:#e7e9f2;background:rgba(4,8,22,.6);border-left:4px solid var(--kin);border-radius:0 5px 5px 0}
+.msg{color:var(--ng);font-weight:700;margin:14px 0 0}
+.okmsg{color:var(--ok);font-weight:700;margin:14px 0 0}
+.empty{color:var(--mute);margin:6px 0;font-size:17px}
+.hide{display:none!important}
+footer{position:relative;z-index:1;margin-top:26px;font-size:14px;color:var(--mute);line-height:1.7}
+
+/* ふきだし・ダイアログ */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);z-index:60;max-width:92vw;padding:14px 22px;border-radius:6px;font-weight:700;color:var(--shiro);
+  background:rgba(7,11,25,.96);border:1.5px solid var(--kin);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-back{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
+.sheet{width:100%;max-width:640px;max-height:94vh;overflow:auto;margin:auto 0 0;padding:26px 18px 22px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;
+  background:linear-gradient(180deg,var(--ai2),var(--ai1));box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease-out}
+@media(min-width:700px){.sheet-back{align-items:center;padding:24px}.sheet{margin:auto;border-bottom:1px solid var(--line);border-radius:8px}}
+.sheet h2{font-family:var(--mincho);font-size:23px;margin:0 0 12px;color:var(--kin2)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .btn:active{transform:none}
+}
+
+</style>
+<style>
+  .part{position:relative;margin:0 0 14px;padding:14px 14px 12px 16px;border:1px solid var(--line);border-radius:5px;background:rgba(4,8,22,.55)}
+  .part.minus{border-color:rgba(212,96,91,.8);background:rgba(192,51,47,.12)}
+  .part .hd{display:flex;align-items:center;gap:12px}
+  .part .th{width:54px;height:54px;flex:none;border-radius:4px;background:rgba(246,242,231,.08);display:flex;align-items:center;justify-content:center}
+  .part .th svg{width:42px;height:42px}
+  .part .nm{flex:1;min-width:0}
+  .part .nm input{min-height:50px;font-size:18px}
+  .part .area{font-family:var(--mincho);font-weight:800;font-size:24px;color:var(--kin2);white-space:nowrap}
+  .part.minus .area{color:#ffb3ad}
+  .part .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .part .dims label{font-size:14.5px;color:var(--mute);display:block;margin-bottom:2px}
+  .part .dims input{min-height:50px;font-size:19px;padding:8px 10px}
+  .part .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .part .ops select{min-height:48px;font-size:17px;width:auto;flex:1;min-width:110px}
+  .part .ops .del{min-height:48px;padding:0 14px}
+  .res{padding:6px 0}
+  .big{font-family:var(--mincho);font-weight:800;font-size:clamp(40px,12vw,58px);color:var(--kin2);line-height:1.15}
+  .big small{font-size:.42em;color:var(--shiro);margin-left:6px}
+  .conv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .conv div{padding:12px;border:1px solid var(--line);border-radius:4px;text-align:center;background:rgba(4,8,22,.5)}
+  .conv .v{font-family:var(--mincho);font-weight:800;font-size:28px;color:var(--shiro)}
+  .conv .u{font-size:15px;color:var(--mute)}
+  .needbox{margin-top:16px;padding:16px;border:1.5px solid var(--kin);border-radius:5px;background:rgba(217,180,90,.1);text-align:center}
+  .needbox .v{font-family:var(--mincho);font-weight:800;font-size:44px;color:var(--kin2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="../AIGON_LAB_logo_gold.png" alt="AIGON.LAB" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-text',textContent:'AIGON.LAB'}))"><span class="brand-sub">会員向けツール</span></div><h1>面積かんたん計算</h1><p class="lead">形を足していくだけで、面積、坪、畳、必要な材料の数まで出ます。</p></header>
+
+<section class="panel hero">
+  <h2>部分を足していく</h2>
+  <p class="hint" style="margin:-4px 0 12px">部屋や壁を、四角や三角などの形に分けて、大きさを入れます。「引く」にすると、収納や窓など、はぶく部分になります。</p>
+  <div id="parts"></div>
+  <div class="btns">
+    <button class="btn sm" id="add" type="button">部分を足す</button>
+    <button class="btn ghost sm" id="sample" type="button">記入例を入れる</button>
+    <button class="btn danger sm" id="clear" type="button">全部消す</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>合計</h2>
+  <div class="res">
+    <div class="big" id="tot" data-v="0">0<small>㎡</small></div>
+    <div class="conv">
+      <div><div class="v" id="tsubo">0</div><div class="u">坪（つぼ）</div></div>
+      <div><div class="v" id="jo">0</div><div class="u">畳（じょう）</div></div>
+    </div>
+  </div>
+  <label class="f" for="loss">予備を足す割合（％）<span class="hint">切りくずや失敗の分です。床材や壁紙は、10％前後が目安です</span></label>
+  <input type="text" id="loss" inputmode="decimal" value="10">
+  <div class="row" style="margin-top:14px"><span class="k">予備を足した広さ</span><span class="num" id="withloss">0㎡</span></div>
+  <label class="f" for="unit">材料1つで、おおえる広さ（㎡）<span class="hint">例：フローリング1箱 1.65㎡、壁紙1ロール 約5㎡</span></label>
+  <input type="text" id="unit" inputmode="decimal" placeholder="例：1.65">
+  <div class="needbox hide" id="need"><div class="k" style="color:var(--mute);font-size:16px">必要な数のめやす</div><div class="v" id="needn">0</div></div>
+  <p class="note">長さは、メートルで入力する設定です。センチやミリで測ったときは、各部分の「単位」を切りかえてください。図面の寸法どおりに、現場で測り直すことをおすすめします。入力内容は、この端末の中だけに保存されます。</p>
+</section>
+
+<footer>AIGON.LAB 会員向けツール</footer>
+</div>
+<script>
+(function(w){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.round(n + 1e-9).toLocaleString('ja-JP'); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayISO(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jaDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日') : '';
+  }
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  };
+  var reduce = function(){ return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  var toastEl, toastTimer;
+  function toast(msg, ms){
+    if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, ms || 2400);
+  }
+
+  function countUp(el, to, format, ms){
+    format = format || fmt;
+    if (reduce() || !isFinite(to)){ el.textContent = format(to); return; }
+    var from = Number(el.getAttribute('data-v')) || 0, t0 = performance.now(); ms = ms || 650;
+    el.setAttribute('data-v', to);
+    function step(t){
+      var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = format(to);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function confetti(){
+    if (reduce()) return;
+    var c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    var W = c.width = w.innerWidth, H = c.height = w.innerHeight, ctx = c.getContext('2d');
+    var cols = ['#f1d78f', '#d9b45a', '#c0332f', '#f6f2e7', '#5b86e5', '#62d9a6'], ps = [];
+    for (var i = 0; i < 150; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 17 - 4, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function loop(t){
+      var el = t - t0; ctx.clearRect(0, 0, W, H);
+      ps.forEach(function(p){ p.vy += .38; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 3200); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+      if (el < 3300) requestAnimationFrame(loop); else c.remove();
+    })(t0);
+  }
+
+  function downloadBlob(blob, name){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function copyText(t){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); }); }
+    return Promise.resolve(fallback());
+  }
+  function csvDownload(rows, name){
+    var body = rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    downloadBlob(new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' }), name);
+  }
+  function safeName(s){ return String(s || '').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
+
+  // えらぶボタン（1つだけ選ぶ）
+  function seg(el, initial, cb){
+    var cur = initial;
+    function paint(){ $$('button', el).forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === String(cur) ? 'true' : 'false'); }); }
+    $$('button', el).forEach(function(b){ b.type = 'button'; b.addEventListener('click', function(){ cur = b.getAttribute('data-v'); paint(); if (cb) cb(cur); }); });
+    paint();
+    return { get: function(){ return cur; }, set: function(v, silent){ cur = v; paint(); if (!silent && cb) cb(cur); } };
+  }
+
+  // ダイアログ
+  function sheet(title, build){
+    var back = document.createElement('div'); back.className = 'sheet-back';
+    var box = document.createElement('div'); box.className = 'sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var h = document.createElement('h2'); h.textContent = title; box.appendChild(h);
+    back.appendChild(box); document.body.appendChild(back);
+    function close(){ back.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    back.addEventListener('click', function(e){ if (e.target === back) close(); });
+    document.addEventListener('keydown', onKey);
+    build(box, close);
+    return close;
+  }
+
+  w.AG = { $: $, $$: $$, toNum: toNum, fmt: fmt, pad2: pad2, todayISO: todayISO, jaDate: jaDate, store: store, toast: toast, countUp: countUp,
+           confetti: confetti, downloadBlob: downloadBlob, copyText: copyText, csvDownload: csvDownload, safeName: safeName, seg: seg, sheet: sheet, reduce: reduce };
+})(window);
+
+</script>
+<script>
+(function(){
+  var $ = AG.$, KEY = 'aigonlab_menseki_v1';
+  var SHAPES = {
+    rect: { name:'四角', dims:['たて','よこ'], svg:'<rect x="6" y="10" width="36" height="28" fill="currentColor"/>' },
+    tri:  { name:'三角', dims:['底辺','高さ'], svg:'<polygon points="6,38 42,38 20,8" fill="currentColor"/>' },
+    trap: { name:'台形', dims:['上の辺','下の辺','高さ'], svg:'<polygon points="14,10 34,10 44,38 4,38" fill="currentColor"/>' },
+    circ: { name:'円', dims:['直径'], svg:'<circle cx="24" cy="24" r="17" fill="currentColor"/>' },
+    half: { name:'半円', dims:['直径'], svg:'<path d="M6 34 A18 18 0 0 1 42 34Z" fill="currentColor"/>' }
+  };
+  var UNIT = { m:1, cm:.01, mm:.001 };
+  var parts = AG.store.get(KEY + '_p', []), conf = AG.store.get(KEY + '_c', { loss:'10', unit:'' });
+  function save(){ AG.store.set(KEY + '_p', parts); AG.store.set(KEY + '_c', conf); }
+  function area(p){
+    var u = UNIT[p.u] || 1, d = (p.d || []).map(function(v){ return (AG.toNum(v) || 0) * u; }), a = 0;
+    if (p.s === 'rect') a = d[0] * d[1]; else if (p.s === 'tri') a = d[0] * d[1] / 2; else if (p.s === 'trap') a = (d[0] + d[1]) * d[2] / 2;
+    else if (p.s === 'circ') a = Math.PI * Math.pow(d[0] / 2, 2); else if (p.s === 'half') a = Math.PI * Math.pow(d[0] / 2, 2) / 2;
+    return (a || 0) * Math.max(0, AG.toNum(p.q) || 0);
+  }
+  function r2(n){ return Math.round(n * 100) / 100; }
+  function f2(n){ return String(r2(n)).replace(/(\.\d)$/, '$10').replace(/^(\d+)$/, '$1'); }
+  function fmtA(n){ var s = (Math.round(n * 100) / 100).toFixed(2); return s.replace(/\.?0+$/, ''); }
+
+  function node(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function render(focusLast){
+    var box = $('#parts'); box.innerHTML = '';
+    if (!parts.length){ box.appendChild(node('p', 'empty', 'まだ何も入っていません。「部分を足す」を押してください。')); }
+    parts.forEach(function(p, i){
+      var sh = SHAPES[p.s], row = node('div', 'part' + (p.m ? ' minus' : ''));
+      var hd = node('div', 'hd'); var th = node('div', 'th'); th.innerHTML = '<svg viewBox="0 0 48 48" style="color:' + (p.m ? '#ffb3ad' : '#f1d78f') + '" aria-hidden="true">' + sh.svg + '</svg>';
+      var nm = node('div', 'nm'); var ni = document.createElement('input'); ni.type = 'text'; ni.value = p.n || ''; ni.placeholder = '名前（例：リビングの床）'; ni.setAttribute('aria-label', '名前');
+      ni.addEventListener('input', function(){ p.n = ni.value; save(); }); nm.appendChild(ni);
+      var ar = node('div', 'area'); hd.appendChild(th); hd.appendChild(nm); row.appendChild(hd);
+      var dims = node('div', 'dims');
+      sh.dims.concat(['数']).forEach(function(lb, k){
+        var w = node('div'); var l = node('label', null, lb + (k < sh.dims.length ? '' : '（個数）')); var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal';
+        inp.value = k < sh.dims.length ? (p.d[k] || '') : (p.q == null ? '1' : p.q); inp.setAttribute('aria-label', lb);
+        inp.addEventListener('input', function(){ if (k < sh.dims.length) p.d[k] = inp.value; else p.q = inp.value; save(); upd(); });
+        w.appendChild(l); w.appendChild(inp); dims.appendChild(w);
+      });
+      row.appendChild(dims);
+      var ops = node('div', 'ops');
+      var s1 = document.createElement('select'); Object.keys(SHAPES).forEach(function(k){ var o = node('option', null, SHAPES[k].name + 'の形'); o.value = k; s1.appendChild(o); }); s1.value = p.s; s1.setAttribute('aria-label', '形');
+      s1.addEventListener('change', function(){ p.s = s1.value; p.d = []; save(); render(); });
+      var s2 = document.createElement('select'); [['0','足す'],['1','引く']].forEach(function(a){ var o = node('option', null, a[1]); o.value = a[0]; s2.appendChild(o); }); s2.value = p.m ? '1' : '0'; s2.setAttribute('aria-label', '足すか引くか');
+      s2.addEventListener('change', function(){ p.m = s2.value === '1'; save(); render(); });
+      var s3 = document.createElement('select'); [['m','単位：m'],['cm','単位：cm'],['mm','単位：mm']].forEach(function(a){ var o = node('option', null, a[1]); o.value = a[0]; s3.appendChild(o); }); s3.value = p.u || 'm'; s3.setAttribute('aria-label', '単位');
+      s3.addEventListener('change', function(){ p.u = s3.value; save(); upd(); });
+      var del = node('button', 'btn danger sm del', '消す'); del.type = 'button'; del.addEventListener('click', function(){ parts.splice(i, 1); save(); render(); });
+      ops.appendChild(s1); ops.appendChild(s2); ops.appendChild(s3); ops.appendChild(del); row.appendChild(ops);
+      var ahead = node('div', 'area'); ahead.setAttribute('data-area', i); ahead.style.marginTop = '8px'; ahead.style.textAlign = 'right'; row.appendChild(ahead);
+      box.appendChild(row);
+    });
+    upd();
+    if (focusLast){ var ps = AG.$$('.part'); var last = ps[ps.length - 1]; if (last){ last.scrollIntoView({ block: 'center', behavior: AG.reduce() ? 'auto' : 'smooth' }); } }
+  }
+  function upd(){
+    var total = 0;
+    parts.forEach(function(p, i){
+      var a = area(p), el = document.querySelector('[data-area="' + i + '"]');
+      if (el) el.textContent = (p.m ? '－' : '') + fmtA(a) + '㎡';
+      total += p.m ? -a : a;
+    });
+    total = Math.max(0, total);
+    var t = $('#tot'); t.innerHTML = ''; t.appendChild(document.createTextNode(fmtA(total))); t.appendChild(node('small', null, '㎡'));
+    $('#tsubo').textContent = fmtA(total * 0.3025); $('#jo').textContent = fmtA(total / 1.62);
+    var loss = Math.max(0, AG.toNum($('#loss').value) || 0), wl = total * (1 + loss / 100);
+    $('#withloss').textContent = fmtA(wl) + '㎡';
+    var unit = AG.toNum($('#unit').value), nb = $('#need');
+    if (unit > 0 && total > 0){ nb.classList.remove('hide'); $('#needn').textContent = Math.ceil(wl / unit - 1e-9) + ' 個（枚・箱・本）'; } else nb.classList.add('hide');
+    conf.loss = $('#loss').value; conf.unit = $('#unit').value; save();
+  }
+  $('#loss').value = conf.loss; $('#unit').value = conf.unit;
+  $('#loss').addEventListener('input', upd); $('#unit').addEventListener('input', upd);
+  $('#add').addEventListener('click', function(){ parts.push({ s:'rect', m:false, u:'m', d:[], q:'1', n:'' }); save(); render(true); var ins = AG.$$('.part'); if (ins.length) ins[ins.length - 1].querySelector('.dims input').focus(); });
+  $('#sample').addEventListener('click', function(){
+    parts = [{ s:'rect', m:false, u:'m', d:['3.6','4.5'], q:'1', n:'リビングの床' }, { s:'rect', m:true, u:'m', d:['0.9','1.8'], q:'1', n:'収納（床材は貼らない）' }];
+    conf.loss = '10'; conf.unit = '1.65'; $('#loss').value = '10'; $('#unit').value = '1.65'; save(); render();
+  });
+  $('#clear').addEventListener('click', function(){ if (parts.length && !window.confirm('入れた内容を、全部消します。よろしいですか？')) return; parts = []; save(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

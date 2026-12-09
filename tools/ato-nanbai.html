@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今月あと何杯メーター｜AIGON.LAB 会員向けツール</title>
+<style>
+:root{
+  --ai0:#070b19; --ai1:#0b1330; --ai2:#14214a; --ai3:#1d2f66;
+  --kin:#d9b45a; --kin2:#f1d78f; --kin3:#9c7a2c;
+  --shiro:#f6f2e7; --mute:#b4bccf; --line:rgba(217,180,90,.38);
+  --ok:#62d9a6; --ng:#ff8f86; --aka:#c0332f;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","Noto Serif CJK JP","Noto Serif JP","MS PMincho",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#070b19}
+body{
+  margin:0;min-height:100vh;color:var(--shiro);font-family:var(--gothic);font-size:19px;line-height:1.75;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%,rgba(217,180,90,.20),transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 100%,rgba(61,92,184,.28),transparent 70%),
+    linear-gradient(180deg,var(--ai1),var(--ai0) 85%);
+  background-attachment:fixed;
+}
+/* 七宝のうすい模様 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.10' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='56' cy='0' r='28'/%3E%3Ccircle cx='0' cy='56' r='28'/%3E%3Ccircle cx='56' cy='56' r='28'/%3E%3Ccircle cx='28' cy='28' r='28'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:18px 16px 56px}
+
+/* ヘッダー */
+.top{padding:10px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand img{height:34px;width:auto;display:block}
+.brand-text{font-family:var(--mincho);font-weight:700;letter-spacing:.14em;color:var(--kin);font-size:20px}
+.brand-sub{font-size:14px;color:var(--mute);padding-left:12px;border-left:1px solid var(--line)}
+h1{font-family:var(--mincho);font-weight:800;font-size:clamp(30px,7.4vw,42px);line-height:1.25;letter-spacing:.06em;margin:0 0 10px;color:var(--shiro);text-shadow:0 2px 24px rgba(217,180,90,.25)}
+.lead{margin:0;color:#dfe3ee;font-size:18px;max-width:34em}
+
+/* 帳面のような枠 */
+.panel{position:relative;margin:0 0 18px;padding:24px 18px 20px;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  box-shadow:0 14px 40px rgba(0,0,0,.35), inset 0 0 0 4px rgba(7,11,25,.55), inset 0 0 0 5px rgba(217,180,90,.14)}
+.panel::before{content:"";position:absolute;left:18px;top:-1px;width:64px;height:4px;background:linear-gradient(90deg,var(--kin2),var(--kin3));border-radius:0 0 3px 3px}
+.panel h2{font-family:var(--mincho);font-size:23px;font-weight:800;letter-spacing:.05em;margin:0 0 14px;color:var(--kin2)}
+.panel.hero{padding-top:28px}
+
+/* 入力 */
+label.f{display:block;font-weight:700;margin:18px 0 6px;color:var(--shiro)}
+label.f:first-of-type{margin-top:4px}
+.hint{display:block;font-size:15px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.55}
+input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{
+  width:100%;min-height:56px;padding:12px 14px;font-size:20px;font-family:inherit;color:#fff;
+  background:rgba(4,8,22,.72);border:1.5px solid rgba(217,180,90,.42);border-radius:5px;transition:border-color .15s, box-shadow .15s}
+textarea{min-height:120px;line-height:1.65;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--kin) 50%),linear-gradient(135deg,var(--kin) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select option{color:#111;background:#fff}
+input::placeholder,textarea::placeholder{color:rgba(180,188,207,.6)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--kin2);box-shadow:0 0 0 4px rgba(217,180,90,.22)}
+input[type=date]{color-scheme:dark}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+
+/* ボタン：押すと沈む */
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{font-family:inherit;font-size:20px;font-weight:800;letter-spacing:.04em;min-height:58px;padding:10px 24px;border:0;border-radius:6px;cursor:pointer;
+  color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));box-shadow:0 5px 0 var(--kin3),0 10px 18px rgba(0,0,0,.35);
+  transition:transform .08s ease, box-shadow .08s ease, filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--kin3),0 4px 8px rgba(0,0,0,.35)}
+.btn.ghost{color:var(--kin2);background:rgba(217,180,90,.08);border:1.5px solid var(--kin);box-shadow:0 5px 0 rgba(156,122,44,.55)}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(156,122,44,.55)}
+.btn.danger{color:#ffd9d6;background:rgba(192,51,47,.18);border:1.5px solid #d4605b;box-shadow:0 5px 0 rgba(140,40,36,.7)}
+.btn.danger:active{box-shadow:0 1px 0 rgba(140,40,36,.7)}
+.btn.sm{min-height:46px;font-size:17px;padding:6px 16px;box-shadow:0 4px 0 var(--kin3),0 8px 14px rgba(0,0,0,.3)}
+.btn.sm.ghost{box-shadow:0 4px 0 rgba(156,122,44,.55)}
+.btn.sm.danger{box-shadow:0 4px 0 rgba(140,40,36,.7)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--kin2);outline-offset:3px}
+
+/* えらぶボタン */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-family:inherit;font-size:18px;font-weight:700;min-height:52px;padding:8px 18px;border-radius:5px;cursor:pointer;color:var(--shiro);
+  background:rgba(4,8,22,.6);border:1.5px solid rgba(217,180,90,.35);transition:background .12s,border-color .12s,color .12s,transform .08s}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed=true]{color:#1b1405;background:linear-gradient(180deg,var(--kin2),var(--kin));border-color:var(--kin2)}
+
+/* 数字・行 */
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid rgba(217,180,90,.2)}
+.row:last-child{border-bottom:0}
+.row .k{color:#dfe3ee}
+.num{font-family:var(--mincho);font-weight:800;color:var(--kin2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.num.xl{font-size:clamp(36px,10vw,54px);line-height:1.15}
+.num.lg{font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:3px 12px;border-radius:99px;border:1px solid var(--line);font-size:15px;color:var(--kin2);background:rgba(217,180,90,.1)}
+.note{margin:18px 0 0;padding:14px 16px;font-size:15.5px;line-height:1.7;color:#e7e9f2;background:rgba(4,8,22,.6);border-left:4px solid var(--kin);border-radius:0 5px 5px 0}
+.msg{color:var(--ng);font-weight:700;margin:14px 0 0}
+.okmsg{color:var(--ok);font-weight:700;margin:14px 0 0}
+.empty{color:var(--mute);margin:6px 0;font-size:17px}
+.hide{display:none!important}
+footer{position:relative;z-index:1;margin-top:26px;font-size:14px;color:var(--mute);line-height:1.7}
+
+/* ふきだし・ダイアログ */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);z-index:60;max-width:92vw;padding:14px 22px;border-radius:6px;font-weight:700;color:var(--shiro);
+  background:rgba(7,11,25,.96);border:1.5px solid var(--kin);box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-back{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
+.sheet{width:100%;max-width:640px;max-height:94vh;overflow:auto;margin:auto 0 0;padding:26px 18px 22px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;
+  background:linear-gradient(180deg,var(--ai2),var(--ai1));box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease-out}
+@media(min-width:700px){.sheet-back{align-items:center;padding:24px}.sheet{margin:auto;border-bottom:1px solid var(--line);border-radius:8px}}
+.sheet h2{font-family:var(--mincho);font-size:23px;margin:0 0 12px;color:var(--kin2)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .btn:active{transform:none}
+}
+
+</style>
+<style>
+  .gauge{position:relative;width:min(86vw,360px);margin:4px auto 0;aspect-ratio:1/1}
+  .gauge svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+  .gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .gauge .k{font-size:18px;color:var(--mute)}
+  .gauge .v{font-family:var(--mincho);font-weight:800;font-size:clamp(54px,17vw,84px);color:var(--kin2);line-height:1.05}
+  .gauge .u{font-family:var(--mincho);font-weight:700;font-size:22px;color:var(--shiro)}
+  .gauge .p{margin-top:8px;font-size:16px;color:var(--mute)}
+  .pace{text-align:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:5px;background:rgba(4,8,22,.5);font-size:18px}
+  .pace b{color:var(--kin2);font-family:var(--mincho);font-size:1.25em}
+  .quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .quick .btn{flex:1;min-width:84px}
+  .log{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(217,180,90,.2)}
+  .log:last-child{border-bottom:0}
+  .log .n{font-family:var(--mincho);font-weight:800;color:var(--kin2);font-size:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><img src="../AIGON_LAB_logo_gold.png" alt="AIGON.LAB" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-text',textContent:'AIGON.LAB'}))"><span class="brand-sub">会員向けツール</span></div><h1>今月あと何杯メーター</h1><p class="lead">今月の目標まで、あと何杯・何件かを、ゲージで見せます。毎日の励みになります。</p></header>
+
+<section class="panel hero">
+  <h2>今月の目標</h2>
+  <div class="gauge">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(246,242,231,.12)" stroke-width="16"/>
+      <circle id="ring" cx="100" cy="100" r="86" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)"/>
+      <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d78f"/><stop offset="1" stop-color="#9c7a2c"/></linearGradient></defs>
+    </svg>
+    <div class="mid"><div class="k" id="g-k">あと</div><div class="v" id="g-v" data-v="0">0</div><div class="u" id="g-u">杯</div><div class="p" id="g-p"></div></div>
+  </div>
+  <div class="pace" id="pace"></div>
+</section>
+
+<section class="panel">
+  <h2>今日の数を入れる</h2>
+  <label class="f" for="d-date" style="margin-top:0">日付</label>
+  <input type="date" id="d-date">
+  <div class="row" style="margin-top:12px"><span class="k">この日の合計</span><span class="num xl" id="d-n">0</span></div>
+  <div class="quick">
+    <button class="btn" type="button" data-add="1">＋1</button>
+    <button class="btn" type="button" data-add="5">＋5</button>
+    <button class="btn" type="button" data-add="10">＋10</button>
+    <button class="btn ghost" type="button" data-add="-1">－1</button>
+  </div>
+  <label class="f" for="d-set">合計を、数字で直接入れる</label>
+  <input type="text" id="d-set" inputmode="numeric" placeholder="例：38">
+  <div class="btns"><button class="btn ghost sm" id="d-ok" type="button">この数にする</button></div>
+  <h2 style="margin-top:26px">今月の記録</h2>
+  <div id="logs"></div>
+</section>
+
+<section class="panel">
+  <h2>お店の数字を決める</h2>
+  <label class="f" for="s-unit" style="margin-top:0">数える単位<span class="hint">例：杯、皿、人前、個、台</span></label>
+  <input type="text" id="s-unit" placeholder="例：杯">
+  <div class="grid2">
+    <div><label class="f" for="s-fix">1か月の固定費（円）<span class="hint">家賃、光熱費、人件費など</span></label><input type="text" id="s-fix" inputmode="numeric" placeholder="例：280000"></div>
+    <div><label class="f" for="s-keep">手元に残したい金額（円）</label><input type="text" id="s-keep" inputmode="numeric" placeholder="例：250000"></div>
+  </div>
+  <div class="grid2">
+    <div><label class="f" for="s-price">1つの売値（円）</label><input type="text" id="s-price" inputmode="numeric" placeholder="例：900"></div>
+    <div><label class="f" for="s-cost">1つの原価（円）<span class="hint">材料代など</span></label><input type="text" id="s-cost" inputmode="numeric" placeholder="例：280"></div>
+  </div>
+  <label class="f" for="s-days">1か月に営業する日数</label>
+  <input type="text" id="s-days" inputmode="numeric" placeholder="例：26">
+  <div class="btns"><button class="btn ghost sm" id="sample" type="button">記入例を入れる</button></div>
+  <p class="msg hide" id="err"></p>
+  <div class="row" style="margin-top:14px"><span class="k">1つ売ると手元に残る額</span><span class="num" id="m-unit">－</span></div>
+  <div class="row"><span class="k">今月の目標の数</span><span class="num" id="m-target">－</span></div>
+  <p class="note">ここでの「残したい金額」は、税金や保険料を払う前の数字です。実際に自由に使えるお金は、もっと少なくなります。年金・健康保険・税金は、別に考えてください。入力内容は、この端末の中だけに保存されます。</p>
+</section>
+
+<footer>AIGON.LAB 会員向けツール</footer>
+</div>
+<script>
+(function(w){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function toNum(s){
+    s = String(s == null ? '' : s)
+      .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s]/g, '').replace(/．/g, '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function fmt(n){ return Math.round(n + 1e-9).toLocaleString('ja-JP'); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayISO(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jaDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (m[1] + '年' + Number(m[2]) + '月' + Number(m[3]) + '日') : '';
+  }
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  };
+  var reduce = function(){ return w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  var toastEl, toastTimer;
+  function toast(msg, ms){
+    if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, ms || 2400);
+  }
+
+  function countUp(el, to, format, ms){
+    format = format || fmt;
+    if (reduce() || !isFinite(to)){ el.textContent = format(to); return; }
+    var from = Number(el.getAttribute('data-v')) || 0, t0 = performance.now(); ms = ms || 650;
+    el.setAttribute('data-v', to);
+    function step(t){
+      var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = format(to);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function confetti(){
+    if (reduce()) return;
+    var c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+    var W = c.width = w.innerWidth, H = c.height = w.innerHeight, ctx = c.getContext('2d');
+    var cols = ['#f1d78f', '#d9b45a', '#c0332f', '#f6f2e7', '#5b86e5', '#62d9a6'], ps = [];
+    for (var i = 0; i < 150; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 17 - 4, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function loop(t){
+      var el = t - t0; ctx.clearRect(0, 0, W, H);
+      ps.forEach(function(p){ p.vy += .38; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 3200); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+      if (el < 3300) requestAnimationFrame(loop); else c.remove();
+    })(t0);
+  }
+
+  function downloadBlob(blob, name){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function copyText(t){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return fallback(); }); }
+    return Promise.resolve(fallback());
+  }
+  function csvDownload(rows, name){
+    var body = rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    downloadBlob(new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' }), name);
+  }
+  function safeName(s){ return String(s || '').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
+
+  // えらぶボタン（1つだけ選ぶ）
+  function seg(el, initial, cb){
+    var cur = initial;
+    function paint(){ $$('button', el).forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v') === String(cur) ? 'true' : 'false'); }); }
+    $$('button', el).forEach(function(b){ b.type = 'button'; b.addEventListener('click', function(){ cur = b.getAttribute('data-v'); paint(); if (cb) cb(cur); }); });
+    paint();
+    return { get: function(){ return cur; }, set: function(v, silent){ cur = v; paint(); if (!silent && cb) cb(cur); } };
+  }
+
+  // ダイアログ
+  function sheet(title, build){
+    var back = document.createElement('div'); back.className = 'sheet-back';
+    var box = document.createElement('div'); box.className = 'sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    var h = document.createElement('h2'); h.textContent = title; box.appendChild(h);
+    back.appendChild(box); document.body.appendChild(back);
+    function close(){ back.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    back.addEventListener('click', function(e){ if (e.target === back) close(); });
+    document.addEventListener('keydown', onKey);
+    build(box, close);
+    return close;
+  }
+
+  w.AG = { $: $, $$: $$, toNum: toNum, fmt: fmt, pad2: pad2, todayISO: todayISO, jaDate: jaDate, store: store, toast: toast, countUp: countUp,
+           confetti: confetti, downloadBlob: downloadBlob, copyText: copyText, csvDownload: csvDownload, safeName: safeName, seg: seg, sheet: sheet, reduce: reduce };
+})(window);
+
+</script>
+<script>
+(function(){
+  var $ = AG.$, KEY = 'aigonlab_ato_v1', CIRC = 540.35;
+  var S = AG.store.get(KEY, { unit:'', fix:'', keep:'', price:'', cost:'', days:'', log:{} });
+  S.log = S.log || {};
+  function save(){ AG.store.set(KEY, S); }
+  ['unit','fix','keep','price','cost','days'].forEach(function(k){ $('#s-' + k).value = S[k] || ''; $('#s-' + k).addEventListener('input', function(){ S[k] = $('#s-' + k).value; save(); render(); }); });
+  $('#d-date').value = AG.todayISO();
+  var celebrated = false;
+
+  function conf(){
+    var fix = AG.toNum(S.fix) || 0, keep = AG.toNum(S.keep) || 0, price = AG.toNum(S.price), cost = AG.toNum(S.cost) || 0, days = AG.toNum(S.days) || 0;
+    var per = (price || 0) - cost, ok = price > 0 && per > 0;
+    return { ok: ok, per: per, target: ok ? Math.ceil((fix + keep) / per) : 0, days: days, unit: S.unit || '個' };
+  }
+  function monthKey(){ return $('#d-date').value.slice(0, 7) || AG.todayISO().slice(0, 7); }
+  function monthLogs(m){ return Object.keys(S.log).filter(function(d){ return d.slice(0, 7) === m; }).sort(); }
+  function sumMonth(m){ return monthLogs(m).reduce(function(s, d){ return s + (S.log[d] || 0); }, 0); }
+  function workedDays(m){ return monthLogs(m).filter(function(d){ return S.log[d] > 0; }).length; }
+
+  function render(){
+    var c = conf(), m = monthKey(), done = sumMonth(m), u = c.unit;
+    $('#m-unit').textContent = c.ok ? AG.fmt(c.per) + '円' : '－';
+    $('#m-target').textContent = c.ok ? AG.fmt(c.target) + u : '－';
+    $('#g-u').textContent = u; var ring = $('#ring');
+    var d = Number($('#d-date').value ? 1 : 1);
+    $('#d-n').textContent = S.log[$('#d-date').value] || 0;
+    if (!c.ok){
+      $('#g-k').textContent = 'まず、お店の数字を'; $('#g-v').textContent = '－'; $('#g-u').textContent = ''; $('#g-p').textContent = '下の「お店の数字を決める」に入れてください';
+      ring.style.strokeDashoffset = CIRC; $('#pace').textContent = '売値と原価を入れると、目標の数が出ます。右下の「記入例を入れる」で、すぐ試せます。';
+      renderLogs(m, u); return;
+    }
+    var left = Math.max(0, c.target - done), pct = Math.min(100, Math.round(done / c.target * 100));
+    ring.style.strokeDashoffset = CIRC * (1 - Math.min(1, done / c.target));
+    $('#g-k').textContent = left > 0 ? 'あと' : '目標、達成！';
+    AG.countUp($('#g-v'), left, function(n){ return AG.fmt(n); });
+    $('#g-u').textContent = left > 0 ? u : ''; $('#g-p').textContent = '今月 ' + AG.fmt(done) + u + ' ／ 目標 ' + AG.fmt(c.target) + u + '（' + pct + '％）';
+    var now = new Date(), isThis = m === AG.todayISO().slice(0, 7), worked = workedDays(m), remain = Math.max(0, c.days - worked), pace = $('#pace');
+    if (left === 0){ pace.innerHTML = '今月の目標に届きました。おつかれさまでした。'; if (!celebrated && done > 0){ celebrated = true; AG.confetti(); } }
+    else if (c.days > 0){
+      if (remain > 0) pace.innerHTML = '残り営業 <b>' + remain + '</b> 日として、1日あたり <b>' + (Math.ceil(left / remain * 10) / 10).toFixed(1).replace(/\.0$/, '') + '</b>' + u + ' ずつです。';
+      else pace.textContent = '予定の営業日数を過ぎました。目標まで、あと ' + AG.fmt(left) + u + ' です。';
+    } else pace.textContent = '「1か月に営業する日数」を入れると、1日あたりの目安が出ます。';
+    if (left > 0) celebrated = false;
+    renderLogs(m, u);
+  }
+  function renderLogs(m, u){
+    var box = $('#logs'); box.innerHTML = ''; var ds = monthLogs(m).reverse();
+    if (!ds.length){ var p = document.createElement('p'); p.className = 'empty'; p.textContent = 'この月の記録は、まだありません。上のボタンで、今日の数を入れてください。'; box.appendChild(p); return; }
+    ds.forEach(function(d){
+      var r = document.createElement('div'); r.className = 'log'; var a = document.createElement('span'); a.textContent = AG.jaDate(d);
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = AG.fmt(S.log[d]) + u;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn danger sm'; b.textContent = '消す'; b.addEventListener('click', function(){ delete S.log[d]; save(); render(); });
+      r.appendChild(a); r.appendChild(n); r.appendChild(b); box.appendChild(r);
+    });
+  }
+  function setDay(n){ var d = $('#d-date').value || AG.todayISO(); S.log[d] = Math.max(0, Math.round(n)); if (S.log[d] === 0 && n <= 0) S.log[d] = 0; save(); render(); }
+  AG.$$('[data-add]').forEach(function(b){ b.addEventListener('click', function(){ var d = $('#d-date').value || AG.todayISO(); setDay((S.log[d] || 0) + Number(b.getAttribute('data-add'))); }); });
+  $('#d-ok').addEventListener('click', function(){ var v = AG.toNum($('#d-set').value); if (v == null || isNaN(v) || v < 0){ AG.toast('数字で入れてください。'); return; } setDay(v); $('#d-set').value = ''; });
+  $('#d-date').addEventListener('change', render);
+  $('#sample').addEventListener('click', function(){
+    S.unit = '杯'; S.fix = '280000'; S.keep = '250000'; S.price = '900'; S.cost = '280'; S.days = '26';
+    ['unit','fix','keep','price','cost','days'].forEach(function(k){ $('#s-' + k).value = S[k]; }); save(); render();
+    $('#g-v').scrollIntoView({ block: 'center', behavior: AG.reduce() ? 'auto' : 'smooth' });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

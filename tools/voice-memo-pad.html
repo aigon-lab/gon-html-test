@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>音声メモ帳（ハンズフリー対応）</title>
+<meta name="description" content="「開始」「終了」の声の合図やボタン操作でリアルタイムに文字起こしし、選んだメモをテキストファイルで一括ダウンロードできる音声メモ帳ツール。データは端末内のみで処理されます。" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Crect x='28' y='24' width='72' height='80' rx='12' fill='%23ffffff'/%3E%3Cpath d='M44 46h40M44 64h40M44 82h24' stroke='%23d97706' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='86' cy='84' r='14' fill='%230c7256'/%3E%3Cpath d='M86 77v7M81 84a5 5 0 0 0 10 0M86 89v3' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #eef1ec;
+  --surface: #ffffff;
+  --surface-2: #f4f7f3;
+  --ink: #1d2921;
+  --ink-soft: #48564d;
+  --muted: #75827a;
+  --line: #d8dfd7;
+  --accent: #0c7256;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f0e8;
+  --rec: #cf352c;
+  --rec-soft: #fbe9e7;
+  --warn-bg: #fdf3e0;
+  --warn-ink: #7a5410;
+  --warn-line: #ecd9ac;
+  --shadow: 0 1px 2px rgba(24, 40, 30, .06), 0 8px 24px rgba(24, 40, 30, .07);
+  --shadow-hover: 0 1px 2px rgba(24, 40, 30, .06), 0 12px 32px rgba(24, 40, 30, .12);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e130f;
+    --surface: #171e19;
+    --surface-2: #1e2620;
+    --ink: #e7ede8;
+    --ink-soft: #b3c0b6;
+    --muted: #85937f;
+    --line: #2c382f;
+    --accent: #35bd8d;
+    --accent-ink: #08130d;
+    --accent-soft: #173529;
+    --rec: #f0685e;
+    --rec-soft: #3a1f1c;
+    --warn-bg: #33290f;
+    --warn-ink: #ecc979;
+    --warn-line: #5c4c1e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+    --shadow-hover: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .5);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+button { font: inherit; cursor: pointer; }
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* パソコン用・スマホ用で表示を切り替える */
+body:not(.is-desktop) .only-pc { display: none !important; }
+body.is-desktop .only-mobile { display: none !important; }
+
+.wrap { max-width: 1060px; margin: 0 auto; padding: 16px 16px 56px; }
+
+.top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  color: var(--ink-soft); font-size: 14px; font-weight: 700;
+  background: var(--surface); padding: 8px 14px; border-radius: 10px;
+  border: 1px solid var(--line); transition: border-color .15s, color .15s;
+}
+.back-link:hover { color: var(--accent); border-color: var(--accent); }
+.privacy-pill {
+  font-size: 12.5px; color: var(--ink-soft); background: var(--surface);
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+}
+
+header.page-head { margin: 6px 0 18px; }
+header.page-head h1 {
+  font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  font-weight: 900;
+  font-size: clamp(26px, 6vw, 36px);
+  letter-spacing: .02em;
+  margin: 0 0 6px;
+}
+header.page-head p { margin: 0; color: var(--ink-soft); font-size: 15px; max-width: 40em; }
+
+.layout { display: grid; gap: 18px; align-items: start; }
+
+.panel, .memo-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel { padding: 20px; }
+
+/* 状態表示 */
+.status-row { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.status-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+.status-dot.listening { background: var(--accent); }
+.status-dot.recording { background: var(--rec); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(207, 53, 44, .45); } 55% { box-shadow: 0 0 0 8px rgba(207, 53, 44, 0); } }
+.status-text { font-weight: 700; font-size: 16px; }
+.status-timer { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+
+.eq { display: none; align-items: flex-end; gap: 3px; height: 18px; margin-left: 2px; }
+.eq span { width: 4px; background: var(--rec); border-radius: 2px; height: 30%; animation: eq 0.9s ease-in-out infinite; }
+.eq span:nth-child(2) { animation-delay: .15s; } .eq span:nth-child(3) { animation-delay: .3s; }
+.eq span:nth-child(4) { animation-delay: .45s; } .eq span:nth-child(5) { animation-delay: .6s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+body.is-recording .eq { display: inline-flex; }
+
+/* 文字起こしの表示 */
+.live-box {
+  margin-top: 14px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-height: 96px;
+  font-size: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+body.is-recording .live-box { border: 1px solid var(--rec); background: var(--rec-soft); }
+.live-box .placeholder { color: var(--muted); font-size: 14.5px; }
+.live-box .interim { color: var(--muted); }
+
+/* 大きな録音ボタン */
+.mic-btn {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 64px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px 16px;
+  transition: filter .15s, background .15s;
+}
+.mic-btn svg { width: 26px; height: 26px; flex: none; }
+.mic-btn:active { transform: translateY(1px); }
+body.is-recording .mic-btn { background: var(--rec); color: #fff; }
+
+.shortcut-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+kbd, .howto kbd {
+  font-family: inherit; font-weight: 700; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 6px; padding: 0 7px; white-space: nowrap; font-size: .95em;
+}
+
+.standby-btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15.5px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px;
+  transition: background .15s;
+}
+.standby-btn .sw {
+  width: 40px; height: 22px; border-radius: 999px; background: var(--line);
+  position: relative; flex: none; transition: background .15s;
+}
+.standby-btn .sw::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; transition: left .15s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+.standby-btn[aria-pressed="true"] { background: var(--accent-soft); }
+.standby-btn[aria-pressed="true"] .sw { background: var(--accent); }
+.standby-btn[aria-pressed="true"] .sw::after { left: 21px; }
+
+.howto { margin-top: 16px; border-top: 1px solid var(--line); }
+.howto + .howto { margin-top: 0; }
+.howto summary {
+  list-style: none; display: flex; align-items: center; gap: 8px;
+  font-size: 13px; letter-spacing: .08em; color: var(--muted); font-weight: 700;
+  padding: 12px 2px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary .chev { margin-left: auto; width: 16px; height: 16px; flex: none; transition: transform .18s ease; }
+.howto[open] summary .chev { transform: rotate(180deg); }
+.howto ul { margin: 0; padding: 0 0 8px; list-style: none; display: grid; gap: 7px; font-size: 14.5px; color: var(--ink-soft); }
+
+.notice {
+  margin-top: 14px; border-radius: 10px; padding: 12px 14px; font-size: 14.5px;
+  background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line);
+  display: none;
+}
+.notice.show { display: block; }
+.notice p { margin: 0; }
+.notice-steps { margin: 8px 0 0; padding-left: 1.25em; display: grid; gap: 3px; }
+.notice-steps[hidden] { display: none; }
+
+.kbd-btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15.5px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px;
+  text-align: left;
+  transition: border-color .15s;
+}
+.kbd-btn svg { width: 20px; height: 20px; flex: none; }
+.kbd-btn .sub { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+/* メモ一覧 */
+.list-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 12px; }
+.list-head h2 {
+  font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  font-size: 20px; font-weight: 900; margin: 0;
+}
+.list-head .count { color: var(--muted); font-size: 14px; font-weight: 500; }
+.list-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 10px; padding: 8px 14px; font-size: 14.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  transition: background .15s, border-color .15s, filter .15s;
+}
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.danger { color: var(--rec); }
+.keep-note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+
+.memo-list { display: grid; gap: 12px; }
+.memo-card { padding: 16px 18px; transition: border-color .15s, box-shadow .15s; }
+.memo-meta { display: flex; align-items: baseline; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.memo-meta .chars { margin-left: auto; font-variant-numeric: tabular-nums; }
+.memo-body { margin: 0; font-size: 16.5px; white-space: pre-wrap; word-break: break-word; }
+.memo-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.memo-actions .btn { min-height: 42px; padding: 6px 13px; }
+
+/* ダウンロードの選択 */
+.dl-bar { display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; }
+.dl-bar.show { display: flex; }
+.dl-bar .dl-count { font-size: 14px; font-weight: 700; }
+.dl-bar .dl-links { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.dl-bar .mini-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 13.5px; font-weight: 500; min-height: 38px; }
+.memo-card.is-selected { border-color: var(--accent); }
+.dl-check { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dl-check input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; margin: 0; }
+.memo-card.is-selected .dl-check { background: var(--accent-soft); border-color: var(--accent); }
+
+.memo-edit { width: 100%; }
+.memo-edit textarea {
+  width: 100%; min-height: 120px; resize: vertical;
+  font: inherit; font-size: 16.5px; line-height: 1.65;
+  color: var(--ink); background: var(--surface-2);
+  border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px;
+}
+.memo-edit .edit-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.memo-edit .edit-hint { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.memo-edit .dictation-hint {
+  margin: 0 0 8px; font-size: 13.5px; color: var(--ink-soft);
+  background: var(--accent-soft); border-radius: 8px; padding: 8px 12px;
+}
+
+.empty {
+  border: 1.5px dashed var(--line); border-radius: var(--radius);
+  padding: 28px 18px; text-align: center; color: var(--muted); font-size: 15px;
+  background: transparent;
+}
+.empty strong { color: var(--ink-soft); display: block; font-size: 16px; margin-bottom: 4px; }
+
+footer.tips { margin-top: 26px; color: var(--muted); font-size: 13.5px; }
+.tips-details summary {
+  list-style: none; display: flex; align-items: center; gap: 8px;
+  font-weight: 700; color: var(--ink-soft); padding: 10px 2px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tips-details summary::-webkit-details-marker { display: none; }
+.tips-details summary .chev { margin-left: auto; width: 16px; height: 16px; flex: none; transition: transform .18s ease; }
+.tips-details[open] summary .chev { transform: rotate(180deg); }
+footer.tips ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg);
+  padding: 11px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 500;
+  transition: opacity .2s, transform .2s; z-index: 50; max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* マウスで操作するときの反応 */
+@media (hover: hover) {
+  .btn:not(:disabled):hover, .dl-bar .mini-btn:hover { background: var(--surface-2); border-color: var(--muted); }
+  .btn.primary:not(:disabled):hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.1); }
+  .mic-btn:hover { filter: brightness(1.1); }
+  .standby-btn:hover { background: var(--accent-soft); }
+  .kbd-btn:hover { border-color: var(--muted); }
+  .memo-card:hover { box-shadow: var(--shadow-hover); }
+}
+
+/* パソコンなど広い画面 */
+@media (min-width: 920px) {
+  .wrap { max-width: 1200px; padding: 24px 32px 72px; }
+  header.page-head {
+    display: flex; align-items: flex-end; gap: 28px;
+    margin: 0 0 26px; padding-bottom: 20px; border-bottom: 1px solid var(--line);
+  }
+  header.page-head h1 { font-size: 34px; margin: 0; white-space: nowrap; line-height: 1.2; }
+  header.page-head p { font-size: 14.5px; }
+  .layout { grid-template-columns: 380px minmax(0, 1fr); gap: 32px; }
+  .panel { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px; }
+  .live-box { min-height: 150px; max-height: 38vh; overflow-y: auto; }
+  .list-head {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 14px 0 12px; margin: -14px 0 8px;
+  }
+  .list-head h2 { font-size: 22px; }
+  .memo-list { gap: 14px; }
+  .memo-card { padding: 18px 22px; }
+  .memo-body { font-size: 16px; line-height: 1.85; }
+  .memo-foot {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .memo-foot .memo-actions { margin: 0 0 0 auto; order: 2; }
+  .memo-foot .memo-actions .btn { min-height: 36px; padding: 4px 11px; font-size: 13.5px; }
+  .memo-foot .dl-check {
+    margin: 0; padding: 4px 8px; background: transparent; border-color: transparent;
+    font-size: 13.5px; color: var(--ink-soft);
+  }
+  .memo-foot .dl-check input { width: 18px; height: 18px; }
+  .memo-card.is-selected .memo-foot .dl-check { background: transparent; border-color: transparent; color: var(--accent); }
+  .keep-note { font-size: 12.5px; }
+  footer.tips { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot.recording, .eq span { animation: none; }
+  .toast, .standby-btn .sw, .standby-btn .sw::after, .howto summary .chev, .tips-details summary .chev { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <a href="../member.html#tool-warehouse" class="back-link">← ツール倉庫へ戻る</a>
+    <span class="privacy-pill">🔒 メモは端末内のみで処理（外部送信なし）</span>
+  </nav>
+
+  <header class="page-head">
+    <h1>音声メモ帳</h1>
+    <p>「開始」または「メモして」と声をかけると文字起こしが始まり、「終了」で1件のメモとして残ります。<span class="only-mobile">ワイヤレスイヤホンのマイクでもそのまま使えます。「画面をつけたまま」をオンにしておくとスリープせず、画面に触らず声だけで使い続けられます。</span><span class="only-pc">パソコンの内蔵マイクやヘッドセットでも使えます。<kbd>スペース</kbd>キーで録音の開始・終了もできます。</span></p>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-label="録音コントロール">
+      <div class="status-row">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span class="status-text" id="statusText">待機していません</span>
+        <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+        <span class="status-timer" id="statusTimer"></span>
+      </div>
+
+      <div class="live-box" id="liveBox" aria-live="polite"><span class="placeholder">ここに、話した内容がそのまま文字で表示されます。</span></div>
+
+      <div class="notice" id="noticeBox" role="alert">
+        <p id="noticeText"></p>
+        <ol class="notice-steps" id="permSteps" hidden>
+          <li class="only-mobile">Chrome右上の「︙」メニュー →「設定」→「サイトの設定」→「マイク」を開く</li>
+          <li class="only-mobile">このサイトを「許可」に切り替える</li>
+          <li class="only-mobile">このページに戻って、もう一度「録音をはじめる」を押す</li>
+          <li class="only-pc">画面上部のアドレス欄の左はしにあるアイコン（鍵や調整マーク）をクリック</li>
+          <li class="only-pc">「マイク」を「許可」に切り替える</li>
+          <li class="only-pc">ページを再読み込み（<kbd>F5</kbd>キー）して、もう一度「録音をはじめる」を押す</li>
+        </ol>
+      </div>
+
+      <button class="mic-btn" id="micBtn" type="button" aria-keyshortcuts="Space">
+        <svg id="micBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span id="micBtnLabel">録音をはじめる</span>
+      </button>
+      <p class="shortcut-hint only-pc" id="shortcutHint"><kbd>スペース</kbd>キーでも開始・終了できます</p>
+
+      <button class="standby-btn" id="standbyBtn" type="button" aria-pressed="false">
+        <span class="sw" aria-hidden="true"></span>
+        <span id="standbyLabel">声の合図で操作：オフ</span>
+      </button>
+
+      <button class="standby-btn only-mobile" id="keepAwakeBtn" type="button" aria-pressed="false">
+        <span class="sw" aria-hidden="true"></span>
+        <span id="keepAwakeLabel">画面をつけたまま（スリープ防止）：オフ</span>
+      </button>
+
+      <button class="kbd-btn" id="kbdBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>
+        <span class="only-mobile">キーボードの音声入力でメモを作る</span>
+        <span class="only-pc">パソコンの音声入力でメモを作る<span class="sub">どのブラウザでも使えます（<span class="os-dictation">Windowsキー＋H</span>）</span></span>
+      </button>
+
+      <details class="howto">
+        <summary>声の合図（ハンズフリー）<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul>
+          <li>上のスイッチをオンにして待機させておくと、画面に触らなくても声だけで操作できます。</li>
+          <li>はじめるとき：<kbd>開始</kbd> または <kbd>メモして</kbd></li>
+          <li>おわるとき：<kbd>終了</kbd>（話の最後に付けると、その場でメモになります）</li>
+          <li>ボタン操作だけでも使えます。録音中にもう一度押すと終了して保存します。</li>
+        </ul>
+      </details>
+
+      <details class="howto only-pc">
+        <summary>キーボードの近道（ショートカット）<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul>
+          <li><kbd>スペース</kbd>：録音をはじめる／終了して保存</li>
+          <li><kbd class="mod-key">Ctrl</kbd>＋<kbd>Enter</kbd>：入力中のメモを保存</li>
+          <li><kbd>Esc</kbd>：入力中のメモをやめる</li>
+          <li>※ 文字を入力している間は、スペースキーは普通の空白になります。</li>
+        </ul>
+      </details>
+
+      <details class="howto only-mobile">
+        <summary>スリープ・ロック画面について<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul>
+          <li>正直にお伝えすると、画面が完全に消えた状態で声を聞き続けることは、ウェブページの仕様上できません。ロック中も聞き続けられるのは、Siriのようなスマホ本体のアシスタントだけです。</li>
+          <li>いちばん近い使い方：<kbd>声の合図で操作</kbd> と <kbd>画面をつけたまま</kbd> を両方オンにします。画面が消えなくなるので、スマホを伏せて置いたままでも声だけで開始・終了できます（「声の合図」をオンにすると、スリープ防止も自動でオンになります）。</li>
+          <li>それでも画面が消えてしまったときは、つけ直せば聞き取りを自動で再開します。録音中に消えた場合は、消えるまでの内容を残して、続きから再開します。</li>
+          <li>対応しているブラウザでは、ロック画面やワイヤレスイヤホンの再生／停止ボタンからも、録音の開始・終了ができます。</li>
+        </ul>
+      </details>
+
+      <details class="howto">
+        <summary>マイクが使えないとき<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="only-mobile">
+          <li>アプリ内のブラウザなど、画面の表示のされ方によってはマイクが許可されず、声の合図が使えないことがあります。</li>
+          <li>その場合は「キーボードの音声入力でメモを作る」を押してください。入力欄が出たら、キーボード上のマイクボタンを押して話すと、声がそのまま文字になります。こちらはブラウザのマイク許可が要らないので、そのまま使えます。</li>
+        </ul>
+        <ul class="only-pc">
+          <li>デスクトップパソコンは、マイクが付いていないことがあります。ヘッドセットやWebカメラのマイクをつないでください。</li>
+          <li>録音ボタンが使えないブラウザ（Firefoxなど）でも、「パソコンの音声入力でメモを作る」を押せば声でメモできます。</li>
+          <li><strong>Windows</strong>：入力欄で <kbd>Windowsキー</kbd>＋<kbd>H</kbd> を押すと、音声入力が始まります。</li>
+          <li><strong>Mac</strong>：入力欄で <kbd>fn</kbd>キー（地球儀マークのキー）を2回押します。はじめての場合は「システム設定」→「キーボード」→「音声入力」をオンにしてください。</li>
+        </ul>
+      </details>
+    </section>
+
+    <section aria-label="メモ一覧">
+      <div class="list-head">
+        <h2>メモ</h2>
+        <span class="count" id="memoCount">0件</span>
+        <div class="list-actions">
+          <button class="btn primary" id="newMemoBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            文字で新規メモ
+          </button>
+          <button class="btn" id="downloadBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="downloadBtnLabel">選んだメモをダウンロード</span>
+          </button>
+        </div>
+      </div>
+      <div class="dl-bar" id="dlBar">
+        <span class="dl-count" id="dlCount"></span>
+        <div class="dl-links">
+          <button class="mini-btn" id="selectAllBtn" type="button">すべて選ぶ</button>
+          <button class="mini-btn" id="selectNoneBtn" type="button">全部はずす</button>
+        </div>
+      </div>
+      <p class="keep-note">メモはこのページを開いている間だけ残ります。残したいメモは、各メモの「ダウンロードに含める」にチェックを入れたまま保存してください。チェックを外したメモはダウンロードに含まれません。メモごとの「ダウンロード」ボタンで、1件だけ保存もできます。</p>
+
+      <div class="memo-list" id="memoList"></div>
+      <div class="empty" id="emptyState">
+        <strong>まだメモがありません</strong>
+        録音するか、「文字で新規メモ」から書きはじめられます。
+      </div>
+    </section>
+  </div>
+
+  <footer class="tips">
+    <details class="tips-details">
+      <summary>使うときの注意・ヒント<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ul>
+        <li>録音ボタンでの音声認識は Chrome / Edge で動作します。はじめて使うときはマイクの許可ダイアログで「許可」を選んでください。</li>
+        <li class="only-mobile">一度ブロックしてしまった場合は、Chromeの「︙」→「設定」→「サイトの設定」→「マイク」から許可に変えられます。</li>
+        <li class="only-pc">一度ブロックしてしまった場合は、アドレス欄の左はしのアイコンをクリックして「マイク」を「許可」に変えられます。</li>
+        <li class="only-mobile">表示のされ方によってマイクが使えない場合は、「キーボードの音声入力でメモを作る」から、キーボードのマイクボタンで声を文字にできます。</li>
+        <li class="only-pc">録音ボタンが使えないときは、「パソコンの音声入力でメモを作る」から、<span class="os-dictation">Windowsキー＋H</span> で声を文字にできます。</li>
+        <li class="only-mobile">Bluetoothイヤホンを接続していると、そのマイクから録音されます。うまく聞き取られないときは、静かな場所で少しゆっくり話してみてください。</li>
+        <li class="only-pc">うまく聞き取られないときは、マイクに少し近づいて、静かな場所でゆっくり話してみてください。</li>
+        <li>「終了」「開始」などの合図の言葉がメモ本文に入ってしまう場合は、合図だけを短く区切って話すと確実です。</li>
+        <li class="only-mobile">画面が消えている間は音声認識が止まります（ウェブページの仕様です）。「画面をつけたまま」と「声の合図で操作」を両方オンにしておくのが、ロック画面に頼らない一番確実な使い方です。スリープ防止中は電池の減りが少し早くなります。</li>
+        <li class="only-pc">ほかのタブに切り替えたり、パソコンがスリープしたりすると聞き取りが止まります。このページに戻ると自動で再開します。</li>
+      </ul>
+    </details>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+"use strict";
+
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var supported = typeof SR === "function";
+
+/* ---------- パソコンかスマホかを見分ける ---------- */
+var ua = navigator.userAgent || "";
+var isTouchDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+var isDesktop = !isTouchDevice && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+var isMac = /Macintosh|Mac OS X/.test(ua) && !isTouchDevice;
+var DICTATION_KEY = isMac ? "fnキーを2回" : "Windowsキー＋H";
+var MOD_KEY = isMac ? "⌘" : "Ctrl";
+if (isDesktop) document.body.classList.add("is-desktop");
+Array.prototype.forEach.call(document.querySelectorAll(".os-dictation"), function (el) { el.textContent = DICTATION_KEY; });
+Array.prototype.forEach.call(document.querySelectorAll(".mod-key"), function (el) { el.textContent = MOD_KEY; });
+
+var $ = function (id) { return document.getElementById(id); };
+var statusDot = $("statusDot"), statusText = $("statusText"), statusTimer = $("statusTimer");
+var liveBox = $("liveBox"), micBtn = $("micBtn"), micBtnLabel = $("micBtnLabel"), micBtnIcon = $("micBtnIcon");
+var standbyBtn = $("standbyBtn"), standbyLabel = $("standbyLabel");
+var keepAwakeBtn = $("keepAwakeBtn"), keepAwakeLabel = $("keepAwakeLabel");
+var noticeBox = $("noticeBox"), noticeText = $("noticeText");
+var memoList = $("memoList"), memoCount = $("memoCount"), emptyState = $("emptyState");
+var downloadBtn = $("downloadBtn"), newMemoBtn = $("newMemoBtn"), toastEl = $("toast");
+var downloadBtnLabel = $("downloadBtnLabel"), dlBar = $("dlBar"), dlCount = $("dlCount");
+var selectAllBtn = $("selectAllBtn"), selectNoneBtn = $("selectNoneBtn");
+var permSteps = $("permSteps"), kbdBtn = $("kbdBtn"), shortcutHint = $("shortcutHint");
+
+var MIC_PATHS = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+var STOP_PATHS = '<rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor" stroke="none"/>';
+
+var START_WORDS = ["メモして", "メモ開始", "録音開始", "開始", "スタート"];
+var END_WORDS = ["終了", "終わり", "おわり", "ストップ"];
+
+var memos = [];
+var nextId = 1;
+var state = "idle";
+var standby = false;
+var recognition = null;
+var engineRunning = false;
+var restartTimer = null;
+var finalText = "";
+var interimText = "";
+var recStartAt = 0, timerInt = null;
+var toastTimer = null;
+var permDenied = false;
+var keepAwake = false;
+var wakeLock = null;
+var keepAliveAudio = null;
+var wasRecordingWhenHidden = false;
+var hiddenAt = 0;
+var starting = false;
+var startWatchdog = null;
+var justEnabledStandby = false;
+
+function toast(msg, ms) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, ms || 2600);
+}
+function showNotice(msg) { noticeText.textContent = msg; noticeBox.classList.add("show"); }
+function hideNotice() { noticeBox.classList.remove("show"); permSteps.hidden = true; }
+function showPermError() {
+  var embedded = false;
+  try { embedded = !!document.permissionsPolicy && !document.permissionsPolicy.allowsFeature("microphone"); } catch (e) {}
+  var alt = isDesktop ? "「パソコンの音声入力でメモを作る」" : "「キーボードの音声入力でメモを作る」";
+  if (embedded) {
+    showNotice("この画面の表示方法では、ブラウザのマイクが許可されていません。声の合図は使えませんが、下の" + alt + "なら声でメモできます。");
+    permSteps.hidden = true;
+  } else {
+    showNotice("マイクの使用が許可されていません。下の手順で許可に切り替えてから、もう一度お試しください。それでも使えないときは" + alt + "でもメモできます。");
+    permSteps.hidden = false;
+  }
+}
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function fmtDate(d) {
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+/* ---------- 音声認識エンジン ---------- */
+function engineWanted() { return !permDenied && (standby || state === "recording"); }
+
+function ensureRecognition() {
+  if (recognition || !supported) return recognition;
+  recognition = new SR();
+  recognition.lang = "ja-JP";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = onResult;
+  recognition.onstart = function () {
+    engineRunning = true;
+    starting = false;
+    if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+    hideNotice();
+    if (justEnabledStandby) { justEnabledStandby = false; toast("声の合図で待機中です"); }
+    updateUI();
+  };
+  recognition.onend = function () {
+    engineRunning = false;
+    if (engineWanted()) {
+      if (restartTimer) clearTimeout(restartTimer);
+      restartTimer = setTimeout(function () { if (!document.hidden) startEngine(); }, 300);
+    }
+  };
+  recognition.onerror = function (ev) {
+    engineRunning = false;
+    starting = false;
+    justEnabledStandby = false;
+    if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+      permDenied = true;
+      standby = false;
+      if (state === "recording") cancelRecording();
+      syncBackground();
+      showPermError();
+      updateUI();
+    } else if (ev.error === "audio-capture") {
+      showNotice(isDesktop
+        ? "マイクが見つかりませんでした。パソコンにマイク（ヘッドセットやWebカメラなど）がつながっているか確認してください。"
+        : "マイクが見つかりませんでした。イヤホンやマイクが接続されているか確認してください。");
+    }
+  };
+  return recognition;
+}
+
+function startEngine() {
+  if (!supported || permDenied || document.hidden) return;
+  ensureRecognition();
+  if (engineRunning || starting) return;
+  starting = true;
+  updateUI();
+  try { recognition.start(); } catch (e) { starting = false; return; }
+  if (startWatchdog) clearTimeout(startWatchdog);
+  startWatchdog = setTimeout(function () {
+    startWatchdog = null;
+    if (!starting) return;
+    starting = false;
+    engineRunning = false;
+    try { recognition.stop(); } catch (e) {}
+    if (engineWanted()) {
+      if (restartTimer) clearTimeout(restartTimer);
+      restartTimer = setTimeout(function () { if (!document.hidden) startEngine(); }, 700);
+    }
+    updateUI();
+  }, 2500);
+}
+function stopEngine() {
+  if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+  if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+  starting = false;
+  if (recognition && engineRunning) { try { recognition.stop(); } catch (e) {} }
+  engineRunning = false;
+}
+
+/* ---------- スリープ・ロック画面への対策 ---------- */
+function silentWavUrl() {
+  var sampleRate = 8000, numSamples = sampleRate * 2;
+  var buffer = new ArrayBuffer(44 + numSamples * 2);
+  var v = new DataView(buffer);
+  function wstr(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+  wstr(0, "RIFF"); v.setUint32(4, 36 + numSamples * 2, true); wstr(8, "WAVE");
+  wstr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wstr(36, "data"); v.setUint32(40, numSamples * 2, true);
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+function startKeepAlive() {
+  if (isDesktop) return;
+  if (!keepAliveAudio) {
+    keepAliveAudio = new Audio();
+    keepAliveAudio.loop = true;
+    keepAliveAudio.src = silentWavUrl();
+    setupMediaSession();
+  }
+  var p = keepAliveAudio.play();
+  if (p && p.catch) p.catch(function () {});
+  updateMediaSession();
+}
+function stopKeepAlive() {
+  if (keepAliveAudio) { try { keepAliveAudio.pause(); } catch (e) {} }
+  updateMediaSession();
+}
+function setupMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.setActionHandler("play", function () {
+      if (supported && !permDenied && state !== "recording") beginRecording("");
+    });
+    navigator.mediaSession.setActionHandler("pause", function () {
+      if (state === "recording") finishRecording();
+      if (standby) setTimeout(startKeepAlive, 400);
+    });
+    navigator.mediaSession.setActionHandler("stop", function () {
+      if (state === "recording") finishRecording();
+    });
+  } catch (e) {}
+}
+function updateMediaSession() {
+  if (!("mediaSession" in navigator) || !keepAliveAudio) return;
+  try {
+    navigator.mediaSession.playbackState = (standby || state === "recording") ? "playing" : "paused";
+    if (typeof MediaMetadata === "function") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: state === "recording" ? "録音中" : "音声メモ帳",
+        artist: state === "recording" ? "「終了」と言うとメモに保存します" : "「開始」「メモして」で録音開始",
+        album: "音声メモ帳"
+      });
+    }
+  } catch (e) {}
+}
+function requestWakeLock() {
+  if (!("wakeLock" in navigator) || wakeLock || document.hidden) return;
+  navigator.wakeLock.request("screen").then(function (wl) {
+    wakeLock = wl;
+    wl.addEventListener("release", function () { wakeLock = null; });
+  }).catch(function () {});
+}
+function releaseWakeLock() {
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+}
+function syncBackground() {
+  var want = standby || state === "recording";
+  if (want) {
+    startKeepAlive();
+    if (keepAwake) requestWakeLock();
+  } else {
+    stopKeepAlive();
+    releaseWakeLock();
+  }
+}
+
+function findWord(text, words) {
+  var best = null;
+  for (var i = 0; i < words.length; i++) {
+    var idx = text.indexOf(words[i]);
+    if (idx >= 0 && (best === null || idx < best.idx)) best = { idx: idx, word: words[i] };
+  }
+  return best;
+}
+function cleanLead(s) { return s.replace(/^[\s 、。,.・…]+/, ""); }
+
+function onResult(ev) {
+  var interim = "";
+  for (var i = ev.resultIndex; i < ev.results.length; i++) {
+    var res = ev.results[i];
+    var txt = res[0].transcript || "";
+    if (res.isFinal) handleFinal(txt);
+    else interim += txt;
+  }
+  interimText = interim;
+  renderLive();
+}
+
+function handleFinal(txt) {
+  if (!txt) return;
+  if (state === "idle") {
+    if (!standby) return;
+    var hit = findWord(txt, START_WORDS);
+    if (hit) {
+      var rest = cleanLead(txt.slice(hit.idx + hit.word.length));
+      beginRecording(rest);
+    }
+  } else if (state === "recording") {
+    var end = findWord(txt, END_WORDS);
+    if (end) {
+      finalText += txt.slice(0, end.idx);
+      finishRecording();
+    } else {
+      finalText += txt;
+    }
+  }
+}
+
+/* ---------- 録音の開始・終了 ---------- */
+function beginRecording(initial) {
+  state = "recording";
+  finalText = initial || "";
+  interimText = "";
+  recStartAt = Date.now();
+  startEngine();
+  startTimer();
+  syncBackground();
+  renderLive();
+  updateUI();
+}
+function cancelRecording() {
+  state = "idle";
+  finalText = ""; interimText = "";
+  stopTimer();
+  syncBackground();
+}
+function finishRecording() {
+  var text = finalText.replace(/\s+$/g, "");
+  state = "idle";
+  finalText = ""; interimText = "";
+  stopTimer();
+  syncBackground();
+  if (!standby) stopEngine();
+  if (text) {
+    memos.unshift({ id: nextId++, text: text, created: new Date(), draft: false, selected: true });
+    renderMemos();
+    toast("メモを保存しました");
+  } else {
+    toast("声が聞き取れなかったため、メモは作られませんでした");
+  }
+  renderLive();
+  updateUI();
+}
+
+function startTimer() {
+  stopTimer();
+  statusTimer.textContent = "00:00";
+  timerInt = setInterval(function () {
+    var s = Math.floor((Date.now() - recStartAt) / 1000);
+    statusTimer.textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+  }, 500);
+}
+function stopTimer() {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  statusTimer.textContent = "";
+}
+
+/* ---------- 画面表示 ---------- */
+function renderLive() {
+  if (state === "recording") {
+    var html = "";
+    if (finalText) html += escapeHtml(finalText);
+    if (interimText) html += '<span class="interim">' + escapeHtml(interimText) + "</span>";
+    var endHint = isDesktop ? "「終了」と言うか、スペースキーで保存します。" : "「終了」で保存します。";
+    liveBox.innerHTML = html || '<span class="placeholder">聞き取り中…話してください。' + endHint + "</span>";
+    liveBox.scrollTop = liveBox.scrollHeight;
+  } else if (standby) {
+    liveBox.innerHTML = engineRunning ? '<span class="placeholder">合図を待っています。「開始」または「メモして」と話してください。</span>' : '<span class="placeholder">マイクの準備をしています…</span>';
+  } else {
+    liveBox.innerHTML = '<span class="placeholder">ここに、話した内容がそのまま文字で表示されます。</span>';
+  }
+}
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function updateUI() {
+  document.body.classList.toggle("is-recording", state === "recording");
+  statusDot.className = "status-dot" + (state === "recording" ? " recording" : (standby && engineRunning ? " listening" : ""));
+  if (!supported) statusText.textContent = "録音ボタンは未対応のブラウザです";
+  else if (state === "recording") statusText.textContent = "録音中";
+  else if (starting || (standby && !engineRunning)) statusText.textContent = "マイクを準備中…";
+  else if (standby) statusText.textContent = "合図を待っています";
+  else statusText.textContent = "待機していません";
+  micBtnLabel.textContent = state === "recording" ? "終了して保存" : "録音をはじめる";
+  micBtnIcon.innerHTML = state === "recording" ? STOP_PATHS : MIC_PATHS;
+  standbyBtn.setAttribute("aria-pressed", standby ? "true" : "false");
+  standbyLabel.textContent = "声の合図で操作：" + (standby ? "オン" : "オフ");
+  keepAwakeBtn.setAttribute("aria-pressed", keepAwake ? "true" : "false");
+  keepAwakeLabel.textContent = "画面をつけたまま（スリープ防止）：" + (keepAwake ? "オン" : "オフ");
+  updateMediaSession();
+  renderLive();
+}
+
+/* ---------- メモ一覧 ---------- */
+function svgIcon(paths) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
+}
+var ICON_EDIT = svgIcon('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>');
+var ICON_COPY = svgIcon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>');
+var ICON_TRASH = svgIcon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>');
+var ICON_DL = svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>');
+
+/* ---------- ダウンロード（選択式） ---------- */
+function selectedMemos() { return memos.filter(function (m) { return !m.draft && m.selected !== false; }); }
+function updateDlUI() {
+  var saved = memos.filter(function (m) { return !m.draft; });
+  var sel = selectedMemos();
+  downloadBtn.disabled = sel.length === 0;
+  downloadBtnLabel.textContent = sel.length ? "選んだメモをダウンロード（" + sel.length + "件）" : "選んだメモをダウンロード";
+  dlBar.classList.toggle("show", saved.length > 0);
+  dlCount.textContent = saved.length + "件中 " + sel.length + "件を選択中";
+}
+function downloadMemos(list) {
+  if (!list.length) return;
+  var lines = list.slice().reverse().map(function (m) { return "\n" + m.text; });
+  var blob = new Blob([lines.join("\n\n") + "\n"], { type: "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  var now = new Date();
+  a.href = url;
+  a.download = "音声メモ_" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "_" + pad(now.getHours()) + pad(now.getMinutes()) + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  toast(list.length + "件のメモをダウンロードしました");
+}
+
+function renderMemos() {
+  memoList.innerHTML = "";
+  var saved = memos.filter(function (m) { return !m.draft; });
+  memoCount.textContent = saved.length + "件";
+  emptyState.style.display = memos.length ? "none" : "block";
+  updateDlUI();
+
+  memos.forEach(function (m) {
+    var card = document.createElement("article");
+    card.className = "memo-card";
+
+    var meta = document.createElement("div");
+    meta.className = "memo-meta";
+    var time = document.createElement("span");
+    time.textContent = m.draft ? "新規メモ（編集中）" : fmtDate(m.created);
+    meta.appendChild(time);
+    if (!m.draft) {
+      var chars = document.createElement("span");
+      chars.className = "chars";
+      chars.textContent = m.text.length + "文字";
+      meta.appendChild(chars);
+    }
+    card.appendChild(meta);
+
+    if (m.editing) {
+      var editWrap = document.createElement("div");
+      editWrap.className = "memo-edit";
+      if (m.dictation && isDesktop) {
+        var dh = document.createElement("p");
+        dh.className = "dictation-hint";
+        dh.textContent = "入力欄で「" + DICTATION_KEY + "」を押すと、パソコンの音声入力が始まります。話した言葉がそのまま文字になります。";
+        editWrap.appendChild(dh);
+      }
+      var ta = document.createElement("textarea");
+      ta.value = m.text;
+      ta.placeholder = "ここにメモを入力してください";
+      ta.setAttribute("aria-label", "メモの内容");
+      editWrap.appendChild(ta);
+      var ea = document.createElement("div");
+      ea.className = "edit-actions";
+      var saveBtn = document.createElement("button");
+      saveBtn.type = "button"; saveBtn.className = "btn primary"; saveBtn.textContent = "保存する";
+      var doSave = function () {
+        var v = ta.value.replace(/^\s+|\s+$/g, "");
+        if (!v) { toast("内容が空です。文字を入力してください"); ta.focus(); return; }
+        m.text = v; m.draft = false; m.editing = false; m.dictation = false;
+        renderMemos();
+        toast("メモを保存しました");
+      };
+      saveBtn.addEventListener("click", doSave);
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button"; cancelBtn.className = "btn"; cancelBtn.textContent = "やめる";
+      var doCancel = function () {
+        if (m.draft) {
+          memos = memos.filter(function (x) { return x.id !== m.id; });
+        } else {
+          m.editing = false;
+        }
+        renderMemos();
+      };
+      cancelBtn.addEventListener("click", doCancel);
+      ta.addEventListener("keydown", function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doSave(); }
+        else if (e.key === "Escape") { e.preventDefault(); doCancel(); }
+      });
+      ea.appendChild(saveBtn); ea.appendChild(cancelBtn);
+      if (isDesktop) {
+        var hint = document.createElement("span");
+        hint.className = "edit-hint";
+        hint.textContent = MOD_KEY + "＋Enterで保存 ／ Escでやめる";
+        ea.appendChild(hint);
+      }
+      editWrap.appendChild(ea);
+      card.appendChild(editWrap);
+      setTimeout(function () { ta.focus(); }, 30);
+    } else {
+      var body = document.createElement("p");
+      body.className = "memo-body";
+      body.textContent = m.text;
+      card.appendChild(body);
+
+      var foot = document.createElement("div");
+      foot.className = "memo-foot";
+
+      var actions = document.createElement("div");
+      actions.className = "memo-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button"; editBtn.className = "btn";
+      editBtn.innerHTML = ICON_EDIT + "<span>編集</span>";
+      editBtn.addEventListener("click", function () { m.editing = true; renderMemos(); });
+
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button"; copyBtn.className = "btn";
+      copyBtn.innerHTML = ICON_COPY + "<span>コピー</span>";
+      copyBtn.addEventListener("click", function () { copyText(m.text); });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn danger";
+      delBtn.innerHTML = ICON_TRASH + "<span>削除</span>";
+      delBtn.addEventListener("click", function () {
+        memos = memos.filter(function (x) { return x.id !== m.id; });
+        renderMemos();
+        toast("メモを削除しました");
+      });
+
+      var dlBtn = document.createElement("button");
+      dlBtn.type = "button"; dlBtn.className = "btn";
+      dlBtn.innerHTML = ICON_DL + "<span>ダウンロード</span>";
+      dlBtn.addEventListener("click", function () { downloadMemos([m]); });
+
+      actions.appendChild(editBtn); actions.appendChild(copyBtn); actions.appendChild(dlBtn); actions.appendChild(delBtn);
+      foot.appendChild(actions);
+
+      var checkLabel = document.createElement("label");
+      checkLabel.className = "dl-check";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = m.selected !== false;
+      if (cb.checked) card.classList.add("is-selected");
+      cb.addEventListener("change", function () {
+        m.selected = cb.checked;
+        card.classList.toggle("is-selected", cb.checked);
+        updateDlUI();
+      });
+      var checkText = document.createElement("span");
+      checkText.textContent = "ダウンロードに含める";
+      checkLabel.appendChild(cb); checkLabel.appendChild(checkText);
+      foot.appendChild(checkLabel);
+      card.appendChild(foot);
+    }
+    memoList.appendChild(card);
+  });
+}
+
+function copyText(text) {
+  function done() { toast("コピーしました"); }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+/* ---------- 操作 ---------- */
+function toggleRecording() {
+  if (!supported) return;
+  if (state === "recording") { finishRecording(); return; }
+  permDenied = false;
+  beginRecording("");
+}
+micBtn.addEventListener("click", toggleRecording);
+
+standbyBtn.addEventListener("click", function () {
+  if (!supported) return;
+  if (standby) {
+    standby = false;
+    permDenied = false;
+    justEnabledStandby = false;
+    if (state !== "recording") stopEngine();
+    syncBackground();
+    updateUI();
+    return;
+  }
+  standby = true;
+  permDenied = false;
+  if ("wakeLock" in navigator) keepAwake = true;
+  syncBackground();
+  updateUI();
+  if (engineRunning) { toast("声の合図で待機中です"); return; }
+  justEnabledStandby = true;
+  startEngine();
+});
+
+function newDraft(dictation) {
+  memos.unshift({ id: nextId++, text: "", created: new Date(), draft: true, editing: true, dictation: !!dictation });
+  renderMemos();
+}
+
+kbdBtn.addEventListener("click", function () {
+  newDraft(true);
+  toast(isDesktop
+    ? "入力欄で「" + DICTATION_KEY + "」を押して話してください"
+    : "入力欄が出たら、キーボードのマイクボタンを押して話してください", 4000);
+  setTimeout(function () {
+    var ta = memoList.querySelector("textarea");
+    if (ta) { ta.scrollIntoView({ block: "center", behavior: "smooth" }); ta.focus(); }
+  }, 60);
+});
+
+keepAwakeBtn.addEventListener("click", function () {
+  if (keepAwake) {
+    keepAwake = false;
+  } else {
+    if (!("wakeLock" in navigator)) {
+      toast("このブラウザは画面のスリープ防止に対応していません");
+      return;
+    }
+    keepAwake = true;
+    toast("画面をつけたままにします");
+  }
+  syncBackground();
+  updateUI();
+});
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    if (state === "recording") wasRecordingWhenHidden = true;
+    return;
+  }
+  if (wasRecordingWhenHidden) {
+    wasRecordingWhenHidden = false;
+    if (hiddenAt) recStartAt += Date.now() - hiddenAt;
+    toast(isDesktop
+      ? "ほかの画面を見ている間は聞き取りが止まっていました。続きから再開します"
+      : "画面が消えている間は聞き取りが止まっていました。続きから再開します");
+  }
+  hiddenAt = 0;
+  if (engineWanted()) startEngine();
+  syncBackground();
+});
+
+newMemoBtn.addEventListener("click", function () {
+  newDraft(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+downloadBtn.addEventListener("click", function () {
+  downloadMemos(selectedMemos());
+});
+
+selectAllBtn.addEventListener("click", function () {
+  memos.forEach(function (m) { if (!m.draft) m.selected = true; });
+  renderMemos();
+});
+
+selectNoneBtn.addEventListener("click", function () {
+  memos.forEach(function (m) { if (!m.draft) m.selected = false; });
+  renderMemos();
+});
+
+/* ---------- キーボードの近道（パソコン） ---------- */
+function isTypingTarget(el) {
+  if (!el) return false;
+  var tag = el.tagName;
+  return tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || el.isContentEditable;
+}
+document.addEventListener("keydown", function (e) {
+  if (e.key !== " " && e.code !== "Space") return;
+  if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  toggleRecording();
+}, true);
+document.addEventListener("keyup", function (e) {
+  if ((e.key === " " || e.code === "Space") && !isTypingTarget(e.target)) e.preventDefault();
+}, true);
+
+/* ---------- 初期化 ---------- */
+if (!supported) {
+  micBtn.style.display = "none";
+  standbyBtn.style.display = "none";
+  keepAwakeBtn.style.display = "none";
+  if (shortcutHint) shortcutHint.style.display = "none";
+  showNotice(isDesktop
+    ? "このブラウザでは録音ボタンが使えません（Chrome / Edge なら使えます）。このままでも、下の「パソコンの音声入力でメモを作る」を押して、入力欄で「" + DICTATION_KEY + "」を押せば声でメモできます。"
+    : "このブラウザでは音声認識が使えません。声でメモするには Chrome または Edge でこのページを開いてください。文字入力でのメモ作成は、このまま使えます。");
+}
+renderMemos();
+updateUI();
+})();
+</script>
+</body>
+</html>

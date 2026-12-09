@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="AIGON.LAB AI実践メンバーシップのLP（ランディングページ）と専用お申し込み。現場の業務ツール、フェローチャットリンク（FCL）、AIプロンプト実例をわかりやすくご案内します。">
+  <meta name="theme-color" content="#050914">
+  <title>AI実践メンバーシップ｜AIGON.LAB</title>
+  <link rel="icon" href="AIGON_LAB_favicon_gold.png" type="image/png">
+  <link rel="apple-touch-icon" href="AIGON_LAB_favicon_gold.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="custom.css">
+  <style>
+    html.text-large {
+      font-size: 115%;
+    }
+    html.text-large p,
+    html.text-large li,
+    html.text-large span {
+      line-height: 1.85;
+    }
+
+    .site-header .brand-logo {
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .site-header .brand-descriptor {
+      display: none !important;
+    }
+    .site-header .nav {
+      gap: 18px !important;
+    }
+    .site-header .nav a,
+    .font-size-btn {
+      white-space: nowrap !important;
+      font-size: 0.85rem !important;
+      letter-spacing: 0.02em;
+    }
+    .font-size-btn {
+      background: #faf8f3;
+      color: #191b1f;
+      border: 1px solid #8c6d2e;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .font-size-btn.active {
+      background: #8c6d2e;
+      color: #ffffff;
+    }
+
+    /* すぐ前のページへ戻るバー */
+    .back-top-bar {
+      background: #111827;
+      border-bottom: 1px solid rgba(243, 210, 139, 0.35);
+      padding: 10px 0;
+    }
+    .back-top-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-back-prev {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #1f2937;
+      color: #f3d28b !important;
+      border: 1px solid #8c6d2e;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-back-prev:hover {
+      background: #8c6d2e;
+      color: #ffffff !important;
+    }
+    .back-top-hint {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    /* バコーンと訴求するメンバーシップLPヒーロー */
+    .ms-hero {
+      background: radial-gradient(circle at 82% 24%, rgba(150, 36, 48, 0.75) 0%, rgba(150, 36, 48, 0) 58%), #0b1020 !important;
+      color: #ffffff;
+      padding: 82px 0 72px;
+      border-bottom: 3px solid #8c6d2e;
+    }
+    .ms-hero-badge {
+      display: inline-block;
+      background: rgba(243, 210, 139, 0.18);
+      border: 1px solid #f3d28b;
+      color: #f3d28b;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+    .ms-hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 3.05rem);
+      line-height: 1.28;
+      margin: 0 0 20px 0;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+    .ms-hero h1 em {
+      font-style: normal;
+      color: #f3d28b;
+      display: inline-block;
+      margin-top: 6px;
+    }
+    .ms-hero-lead {
+      max-width: 820px;
+      font-size: clamp(1rem, 1.4vw, 1.16rem);
+      line-height: 1.9;
+      color: #f1f5f9;
+      margin: 0 0 30px 0;
+    }
+    .ms-hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 860px;
+      margin-bottom: 30px;
+    }
+    @media (max-width: 720px) {
+      .ms-hero-highlights {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ms-hero-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(243, 210, 139, 0.45);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .ms-hero-pill strong {
+      display: block;
+      font-size: 0.98rem;
+      color: #f3d28b;
+      margin-bottom: 4px;
+    }
+    .ms-hero-pill span {
+      display: block;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .ms-hero-price-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 28px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid #f3d28b;
+      border-radius: 14px;
+      padding: 18px 24px;
+      margin-bottom: 28px;
+    }
+    .ms-hero-price-main {
+      font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+      font-weight: 900;
+      color: #f3d28b;
+      line-height: 1.15;
+    }
+    .ms-hero-price-main small {
+      font-size: 0.5em;
+      font-weight: 700;
+      color: #ffffff;
+      margin-left: 6px;
+    }
+    .ms-hero-price-sub {
+      font-size: 0.9rem;
+      color: #f8fafc;
+      line-height: 1.65;
+    }
+    .ms-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .ms-cta-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16 !important;
+      font-size: 1.02rem;
+      font-weight: 900;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #f3d28b;
+      box-shadow: 0 8px 24px rgba(200, 157, 40, 0.35);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .ms-cta-gold:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+    }
+    .ms-cta-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+      background: transparent;
+      color: #f3d28b !important;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #f3d28b;
+    }
+
+    /* セクション共通 */
+    .ms-section {
+      padding: 64px 0;
+      background: #faf8f3;
+      color: #191b1f;
+    }
+    .ms-section.white-bg {
+      background: #ffffff;
+    }
+    .ms-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #8c6d2e;
+      margin: 0 0 6px 0;
+    }
+    .ms-sec-title {
+      font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+      line-height: 1.35;
+      margin: 0 0 14px 0;
+      color: #191b1f;
+    }
+    .ms-sec-lead {
+      max-width: 780px;
+      font-size: 0.96rem;
+      line-height: 1.8;
+      color: #3d4047;
+      margin: 0 0 32px 0;
+    }
+
+    /* ツール＆フェローチャットリンクカード（約5cm×5cmの小さな正方形枠＋押すと同形で大きく広がる） */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .tool-card {
+      background: #ffffff;
+      border: 1px solid rgba(140, 109, 46, 0.35);
+      border-top: 4px solid #8c6d2e;
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .tool-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .mini-thumb-box {
+      flex: none;
+      width: 220px;
+      height: 220px;
+      border-radius: 8px;
+      border: 2px solid #8c6d2e;
+      background: #0f172a;
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+      padding: 0;
+      display: block;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (max-width: 480px) {
+      .mini-thumb-box {
+        width: 150px;
+        height: 150px;
+      }
+    }
+    .mini-thumb-box:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 16px rgba(140, 109, 46, 0.28);
+    }
+    .mini-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .mini-thumb-badge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(25, 27, 31, 0.88);
+      color: #f3d28b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 6px;
+    }
+    .tool-card-heading {
+      flex: 1;
+      min-width: 0;
+    }
+    .tool-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #8c6d2e;
+      margin-bottom: 4px;
+    }
+    .tool-card h3 {
+      font-size: 1.06rem;
+      line-height: 1.42;
+      margin: 0 0 6px 0;
+      color: #191b1f;
+    }
+    .tool-card p {
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: #374151;
+      margin: 0 0 12px 0;
+    }
+    .tool-usage-box {
+      background: #faf6ed;
+      border-left: 3px solid #8c6d2e;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: #191b1f;
+    }
+    .tool-usage-box strong {
+      display: block;
+      color: #8c6d2e;
+      margin-bottom: 3px;
+    }
+
+    /* プロンプト実例カード */
+    .prompt-sample-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .prompt-sample-card {
+      background: #191b1f;
+      color: #ffffff;
+      border: 1px solid #8c6d2e;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+    .prompt-sample-card h3 {
+      font-size: 1.05rem;
+      color: #f3d28b;
+      margin: 0 0 8px 0;
+      line-height: 1.4;
+    }
+    .prompt-sample-card p.prompt-desc {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin: 0 0 12px 0;
+    }
+    .prompt-sample-card pre {
+      margin: 0 0 14px 0;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(243, 210, 139, 0.25);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .copy-sample-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent;
+      color: #f3d28b;
+      border: 1px solid #f3d28b;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .copy-sample-btn:hover {
+      background: #8c6d2e;
+      color: #ffffff;
+      border-color: #8c6d2e;
+    }
+
+    /* ご利用の流れ（3ステップ） */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .flow-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .flow-card {
+      background: #ffffff;
+      border: 1px solid rgba(140, 109, 46, 0.35);
+      border-top: 4px solid #8c6d2e;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .flow-step {
+      display: inline-block;
+      background: #8c6d2e;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .flow-card h4 {
+      font-size: 1.04rem;
+      margin: 0 0 8px 0;
+      color: #191b1f;
+    }
+    .flow-card p {
+      font-size: 0.86rem;
+      line-height: 1.7;
+      margin: 0;
+      color: #44474e;
+    }
+
+    /* メンバーシップ専用お申し込みフォーム */
+    .apply-wrap {
+      background: #0b1120;
+      color: #ffffff;
+      padding: 68px 0;
+      border-top: 2px solid #8c6d2e;
+    }
+    .apply-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #131c31;
+      border: 1px solid #8c6d2e;
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 600px) {
+      .apply-box {
+        padding: 24px 16px;
+      }
+    }
+    .apply-box h2 {
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      color: #f3d28b;
+      margin: 0 0 10px 0;
+      line-height: 1.35;
+    }
+    .apply-box > p {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+      margin: 0 0 22px 0;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label.field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .req-badge {
+      display: inline-block;
+      background: #b91c1c;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .opt-badge {
+      display: inline-block;
+      background: #475569;
+      color: #f8fafc;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #8c6d2e;
+      background: #ffffff;
+      color: #191b1f;
+      font-size: 1rem;
+    }
+    .form-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .radio-card-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .radio-card-group {
+        grid-template-columns: 1fr;
+      }
+    }
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(243, 210, 139, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .radio-card input[type="radio"] {
+      margin-top: 4px;
+      transform: scale(1.2);
+      accent-color: #f3d28b;
+    }
+    .radio-card strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #f3d28b;
+      margin-bottom: 2px;
+    }
+    .radio-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .submit-ms-btn {
+      width: 100%;
+      padding: 15px 18px;
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16;
+      font-size: 1.02rem;
+      font-weight: 900;
+      border: 1px solid #f3d28b;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .submit-ms-btn:hover {
+      opacity: 0.92;
+    }
+    .submit-ms-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .form-result-box {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      background: #064e3b;
+      border: 1px solid #34d399;
+      border-radius: 10px;
+      color: #ecfdf5;
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+    .form-result-box.is-error {
+      background: #7f1d1d;
+      border-color: #f87171;
+      color: #fef2f2;
+    }
+
+    /* ▼ どの写真を押しても「まったく同じ大きさ・同じ形」で広がる拡大モーダル ▼ */
+    .uniform-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .uniform-modal-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .uniform-modal-sheet {
+      width: min(920px, 95vw);
+      height: min(680px, 88vh);
+      background: #fffdf9;
+      border: 2px solid #8c6d2e;
+      border-radius: 16px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.88);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    }
+    .uniform-modal-overlay.is-open .uniform-modal-sheet {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .uniform-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #191b1f;
+      color: #f3d28b;
+      flex-shrink: 0;
+    }
+    .uniform-modal-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.4;
+    }
+    .uniform-modal-close {
+      background: #8c6d2e;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .uniform-modal-stage {
+      flex: 1;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: auto;
+    }
+    .uniform-modal-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+  
+    /* 画面のどこにいてもワンタップで「前のページへ戻る」「一番上へ」が出せる固定バー */
+    .floating-nav-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      z-index: 9998;
+      display: flex;
+      gap: 8px;
+      background: rgba(11, 17, 32, 0.94);
+      border: 1.5px solid #f3d28b;
+      border-radius: 999px;
+      padding: 6px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .dock-btn {
+      background: #1f2937;
+      color: #f3d28b !important;
+      border: 1px solid #8c6d2e;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dock-btn.gold {
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16 !important;
+      border-color: #f3d28b;
+      font-weight: 900;
+    }
+
+  
+    /* オーダーメイド制作・個別指導・経営相談（別途承ります）セクション */
+    .custom-orders-sec {
+      padding: 68px 0;
+      background: #f6f1e6;
+      border-top: 2px solid rgba(140, 109, 46, 0.35);
+      color: #191b1f;
+    }
+    .custom-orders-lead {
+      max-width: 820px;
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: #2d3139;
+      margin: 0 0 32px 0;
+    }
+    .custom-orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .custom-order-card {
+      background: #ffffff;
+      border: 1px solid rgba(140, 109, 46, 0.38);
+      border-top: 4px solid #191b1f;
+      border-radius: 12px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+    .custom-order-card.featured-gold {
+      border-top-color: #8c6d2e;
+      background: #fffdf9;
+    }
+    .co-badge {
+      display: inline-block;
+      background: #191b1f;
+      color: #f3d28b;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .co-badge.gold {
+      background: #8c6d2e;
+      color: #ffffff;
+    }
+    .custom-order-card h3 {
+      font-size: 1.15rem;
+      line-height: 1.42;
+      margin: 0 0 8px 0;
+      color: #191b1f;
+    }
+    .co-price {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: #8c6d2e;
+      margin: 0 0 10px 0;
+      line-height: 1.25;
+    }
+    .co-price small {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #55585e;
+      margin-top: 3px;
+    }
+    .custom-order-card p {
+      font-size: 0.87rem;
+      line-height: 1.75;
+      color: #374151;
+      margin: 0 0 16px 0;
+    }
+    .co-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 11px 14px;
+      background: #191b1f;
+      color: #f3d28b !important;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border-radius: 6px;
+      text-decoration: none;
+      border: 1px solid #8c6d2e;
+      transition: opacity 0.2s ease;
+    }
+    .co-btn:hover {
+      opacity: 0.88;
+    }
+    .custom-orders-note {
+      background: #ffffff;
+      border-left: 4px solid #8c6d2e;
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: #191b1f;
+    }
+
+  </style>
+<style id="pc-size-fit">
+  /* パソコン表示：上のメニューを画面内に収め、見出しを少し小さくする */
+  @media (min-width: 961px) {
+    .site-header .header-inner { width: 100% !important; max-width: 1180px !important; margin: 0 auto !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; gap: 10px !important; }
+    .site-header .brand-logo { width: 140px !important; height: auto !important; }
+    .site-header .nav { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: wrap !important; justify-content: center !important; gap: 4px 12px !important; }
+    .site-header .nav a { font-size: 0.78rem !important; }
+    .site-header .font-size-btn { flex-shrink: 0 !important; font-size: 0.76rem !important; padding: 5px 10px !important; }
+    .ms-hero { padding: 48px 0 44px !important; }
+    .ms-hero h1 { font-size: clamp(1.6rem, 2.7vw, 2.3rem) !important; }
+    .ms-hero-lead { font-size: 1rem !important; }
+  }
+</style>
+<style id="sp-size-fit">
+  /* スマホ表示：横ずれを防ぎ、大きな文字を小さくする */
+  html, body { max-width: 100% !important; overflow-x: hidden !important; overflow-x: clip !important; }
+  @media (max-width: 960px) {
+    main, main section, .back-top-bar { max-width: 100% !important; box-sizing: border-box !important; }
+    main .container, .back-top-bar .container { width: 100% !important; max-width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-left: 16px !important; padding-right: 16px !important; box-sizing: border-box !important; }
+  }
+  @media (max-width: 600px) {
+    .ms-hero { padding: 32px 0 36px !important; }
+    .ms-hero h1 { font-size: clamp(1.35rem, 6vw, 1.7rem) !important; line-height: 1.45 !important; overflow-wrap: anywhere; }
+    .ms-hero-lead { font-size: 0.95rem !important; line-height: 1.8 !important; }
+    .ms-hero-badge { font-size: 0.72rem !important; max-width: 100% !important; box-sizing: border-box !important; }
+    .floating-nav-dock { left: auto !important; right: 8px !important; bottom: 8px !important; max-width: calc(100% - 16px) !important; box-sizing: border-box !important; transform: none !important; padding: 5px !important; gap: 6px !important; }
+    .floating-nav-dock .dock-btn { font-size: 0.74rem !important; padding: 7px 10px !important; }
+  }
+</style>
+</head>
+<body id="top">
+  <header class="site-header" id="header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">
+        <img class="brand-logo" src="AIGON_LAB_logo_gold.png" alt="AIGON.LAB" width="190" height="56">
+      </a>
+      <nav class="nav" data-nav aria-label="ページ内メニュー">
+        <a href="index.html">トップページへ戻る</a>
+        <a href="#tools-list">できること・ツール・FCL</a>
+        <a href="#prompt-examples">プロンプト実例</a>
+        <a href="#flow">ご利用の流れ</a>
+        <a href="#custom-services">個別制作・講師相談</a>
+        <a href="#apply-form">お申し込みフォーム</a>
+      </nav>
+      <button type="button" class="font-size-btn" id="fontSizeToggle" aria-pressed="false">文字サイズ：標準</button>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-label="メニューを開閉" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+
+  <div class="back-top-bar">
+    <div class="container back-top-bar-inner">
+      <a class="btn-back-prev" href="index.html#contact" id="goBackPrevBtn">← すぐ前のページに戻る</a>
+      <span class="back-top-hint">AIGON.LAB 実践メンバーシップ LP（案内・お申し込み）</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ランディングページ（LP）の主役ヒーロー：バコーンと大きく訴求 -->
+    <section class="ms-hero">
+      <div class="container">
+        <span class="ms-hero-badge">AIGON.LAB 実践メンバーシップ｜個人事業主・小規模店舗向けLP</span>
+        <h1>商売の事務・集客・POP作成を劇的にラクにする！<br><em>実務アプリ・プロンプト集・フェローチャットリンクが使い放題。</em></h1>
+        <p class="ms-hero-lead">「AIが良いとは聞くけれど、自分の店や会社でどう使えばいいか分からない」「高いソフトを毎月契約するのは負担が大きい」——そんな現場の声から生まれた、小規模事業者様のための実践会員サービスです。</p>
+
+        <div class="ms-hero-highlights">
+          <div class="ms-hero-pill">
+            <strong>🛠 現場専用Webアプリが使い放題</strong>
+            <span>POP・名刺作成、インボイス帳票、利益シミュレーターなどすぐ使えるツールを収録</span>
+          </div>
+          <div class="ms-hero-pill">
+            <strong>📋 コピペ即戦力プロンプト集</strong>
+            <span>口コミ返信・POP＆LINE案内・見積メールなど、貼るだけで整う指示文を掲載</span>
+          </div>
+          <div class="ms-hero-pill">
+            <strong>💬 フェローチャットリンク（FCL）</strong>
+            <span>「これってどうやるの？」を気軽に相談・交流できる会員専用の専用ボード</span>
+          </div>
+        </div>
+
+        <div class="ms-hero-price-box">
+          <div class="ms-hero-price-main">月額 2,980円<small>（税込・1日あたり約99円）</small></div>
+          <div class="ms-hero-price-sub">
+            ・初期費用 0円 ／ 契約期間の縛りなし（いつでも解約可能）<br>
+            ・会員専用ルーム内の全ツール・プロンプト・フェローチャットリンクがすべて使い放題
+          </div>
+        </div>
+
+        <div class="ms-hero-actions">
+          <a class="ms-cta-gold" href="#apply-form">今すぐメンバーシップに申し込む（下部の申込フォームへ） ↓</a>
+          <a class="ms-cta-outline" href="index.html#member-room-slot">すでに会員の方（合言葉で入室）</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 業務ツール3選＋フェローチャットリンク（小さな枠で掲載し、押すとみんな同じ大きさ・同じ形で広がる） -->
+    <section class="ms-section" id="tools-list">
+      <div class="container">
+        <p class="ms-eyebrow">PRACTICAL TOOLS &amp; FELLOW CHAT LINK</p>
+        <h2 class="ms-sec-title">会員になると「どんなアプリ・チャット」が使えて、「どう役立つ」のか</h2>
+        <p class="ms-sec-lead"><strong>【重要】この会員ルーム内の実務アプリ・プロンプト集・相談ボードは、メンバーシップ会員様限定の特典です。</strong><br>「毎月の事務やPOP作り・利益計算にかかる時間と外注費を減らしたい」という方向けに、現場でそのまま使える仕組みをまとめています。画面を押すと大きく広がります。</p>
+
+        <div class="tools-grid">
+          <article class="tool-card">
+            <div>
+              <div class="tool-card-top">
+                <button type="button" class="mini-thumb-box js-open-uniform" data-src="img-tool-pop.jpg" data-title="店舗用POP・チラシ＆名刺作成マシンの画面" aria-label="店舗用POP・チラシ＆名刺作成マシンの画面を大きく見る">
+                  <img src="img-tool-pop.jpg" alt="店舗用POP・チラシ＆名刺作成マシンの画面" loading="lazy">
+                  <span class="mini-thumb-badge">🔍 押すと大きく広がる</span>
+                </button>
+                <div class="tool-card-heading">
+                  <span class="tool-tag">01 / 店頭販促・名刺</span>
+                  <h3>店舗用POP・チラシ＆名刺作成マシン</h3>
+                </div>
+              </div>
+              <p>A4縦チラシ・卓上ハガキ・正方形POP・名刺まで、文字と価格を入れるだけで目立つ見出しやQRコード付きの印刷用画像を作れます。</p>
+            </div>
+            <div class="tool-usage-box">
+              <strong>使い方</strong>
+              おすすめ商品やフェアの文言・電話番号を入力し、サイズを選んでボタンを押すだけ。そのまま保存して店頭POPやSNS投稿に使えます。
+            </div>
+          </article>
+
+          <article class="tool-card">
+            <div>
+              <div class="tool-card-top">
+                <button type="button" class="mini-thumb-box js-open-uniform" data-src="img-tool-invoice.jpg" data-title="インボイス対応・見積書／請求書作成アプリの画面" aria-label="インボイス対応・見積書／請求書作成アプリの画面を大きく見る">
+                  <img src="img-tool-invoice.jpg" alt="インボイス対応・見積書／請求書作成アプリの画面" loading="lazy">
+                  <span class="mini-thumb-badge">🔍 押すと大きく広がる</span>
+                </button>
+                <div class="tool-card-heading">
+                  <span class="tool-tag">02 / 見積・請求・領収書</span>
+                  <h3>インボイス対応・帳票作成アプリ</h3>
+                </div>
+              </div>
+              <p>工事や作業の明細・数量・単価を入れるだけで、消費税計算やインボイス登録番号を反映した綺麗な見積書・請求書・領収書をA4サイズで整えます。</p>
+            </div>
+            <div class="tool-usage-box">
+              <strong>使い方</strong>
+              宛先と工事・作業内容を入力すると合計金額が自動計算されます。そのまま印刷またはPDF保存して、お客様への送付にすぐ使えます。
+            </div>
+          </article>
+
+          <article class="tool-card">
+            <div>
+              <div class="tool-card-top">
+                <button type="button" class="mini-thumb-box js-open-uniform" data-src="img-tool-profit.jpg" data-title="飲食店・店舗向け 利益シミュレーターの画面" aria-label="飲食店・店舗向け 利益シミュレーターの画面を大きく見る">
+                  <img src="img-tool-profit.jpg" alt="飲食店・店舗向け 利益シミュレーターの画面" loading="lazy">
+                  <span class="mini-thumb-badge">🔍 押すと大きく広がる</span>
+                </button>
+                <div class="tool-card-heading">
+                  <span class="tool-tag">03 / 利益・価格改定試算</span>
+                  <h3>飲食店・店舗向け 利益シミュレーター</h3>
+                </div>
+              </div>
+              <p>客単価・1日の客数・原価率・営業日数・固定費を動かすだけで、月間の営業利益や損益分岐点（トントンになる売上・客数）を即座に試算できます。</p>
+            </div>
+            <div class="tool-usage-box">
+              <strong>使い方</strong>
+              スライダーや数値を動かして「値上げしたら利益はどう変わるか」「あと何人来れば黒字になるか」を画面を見ながらすぐに確認できます。
+            </div>
+          </article>
+
+          <article class="tool-card">
+            <div>
+              <div class="tool-card-top">
+                <button type="button" class="mini-thumb-box js-open-uniform" data-src="img-fcl-board.jpg" data-title="フェローチャットリンク（会員交流・個別相談ボード）の画面" aria-label="フェローチャットリンク（会員交流・個別相談ボード）の画面を大きく見る">
+                  <img src="img-fcl-board.jpg" alt="フェローチャットリンク（会員交流・個別相談ボード）の画面" loading="lazy">
+                  <span class="mini-thumb-badge">🔍 押すと大きく広がる</span>
+                </button>
+                <div class="tool-card-heading">
+                  <span class="tool-tag">04 / 会員交流・個別相談</span>
+                  <h3>フェローチャットリンク（FCL）</h3>
+                </div>
+              </div>
+              <p>会員同士の交流やAI活用のちょっとした疑問・個別相談を気軽にやり取りできる専用ボードです。「個別相談・質問」「AI・商売の知恵」「交流・雑談」の話題別絞り込みや検索ができ、文字や写真だけでも投稿できます。</p>
+            </div>
+            <div class="tool-usage-box">
+              <strong>使い方</strong>
+              ニックネームを登録して相談や近況を投稿するだけ。投稿の「SNSで宣伝」ボタンを押すとX向けの140文字宣伝文を自動作成する機能もあり、仲間と知恵を分け合えます。
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. プロンプト実例（実際にどんな指示文が入っていて、どう使うのか） -->
+    <section class="ms-section white-bg" id="prompt-examples">
+      <div class="container">
+        <p class="ms-eyebrow">READY-TO-USE PROMPTS</p>
+        <h2 class="ms-sec-title">プロンプト集には「こういう指示文」が入っています</h2>
+        <p class="ms-sec-lead">会員室のプロンプト集では、AIにそのまま貼り付けて使える実務用の指示文をそろえています。下のサンプルは押すとコピーできるので、試しにChatGPTやGeminiに貼り付けてみてください。</p>
+
+        <div class="prompt-sample-grid">
+          <article class="prompt-sample-card">
+            <div>
+              <h3>実例 1：Googleマップ口コミ返信文を3案作る</h3>
+              <p class="prompt-desc">お客様からの口コミに対して、角が立たず誠実さが伝わる返信文を「丁寧・親しみやすい・簡潔」の3パターンで下書きします。</p>
+              <pre id="sample-p1">あなたは地域で愛される店舗の接客担当です。下の口コミに対する返信文を、①丁寧 ②親しみやすい ③簡潔 の3案で作ってください。
+【業種】〇〇
+【口コミ】ここに貼り付け
+【伝えたいこと】〇〇</pre>
+            </div>
+            <button type="button" class="copy-sample-btn" data-target="sample-p1">このプロンプトをコピー</button>
+          </article>
+
+          <article class="prompt-sample-card">
+            <div>
+              <h3>実例 2：店頭POPとLINEお知らせ文をまとめて作る</h3>
+              <p class="prompt-desc">新メニューやおすすめ商品の強みを入れるだけで、店頭POP用の短い見出し案と、常連様向けのLINE案内文を一度に作ります。</p>
+              <pre id="sample-p2">あなたは個人店の集客サポート担当です。下の情報から、①店頭POPの見出し5案（各20字以内） ②常連様向けLINE案内文（200字以内）を作ってください。
+【商品・サービス】〇〇
+【価格】〇〇
+【一番伝えたい強み】〇〇</pre>
+            </div>
+            <button type="button" class="copy-sample-btn" data-target="sample-p2">このプロンプトをコピー</button>
+          </article>
+
+          <article class="prompt-sample-card">
+            <div>
+              <h3>実例 3：見積書を送るときのメール文面を作る</h3>
+              <p class="prompt-desc">見積金額や納期、含まれない作業の条件を入れるだけで、誤解のない丁寧な見積もり送付メールの件名と本文を作成します。</p>
+              <pre id="sample-p3">あなたは個人事業主の事務担当です。下の内容を使い、見積もりを送付するメールの件名と本文を作ってください。
+【相手のお名前】〇〇
+【依頼内容・作業範囲】〇〇
+【見積金額（税込／税別）】〇〇
+【納期・追加費用の条件】〇〇</pre>
+            </div>
+            <button type="button" class="copy-sample-btn" data-target="sample-p3">このプロンプトをコピー</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ご利用開始までの流れ -->
+    <section class="ms-section" id="flow">
+      <div class="container">
+        <p class="ms-eyebrow">HOW TO JOIN</p>
+        <h2 class="ms-sec-title">お申し込みからご利用開始までの流れ（3ステップ）</h2>
+        <p class="ms-sec-lead">下のフォームにメールアドレスをご入力いただくことで、お手続き用の決済リンクと入室用の合言葉を確実にお送りできます。</p>
+
+        <div class="flow-grid">
+          <div class="flow-card">
+            <span class="flow-step">STEP 1</span>
+            <h4>下の専用フォームからお申し込み</h4>
+            <p>お名前・メールアドレス・お電話番号と、小田原青色申告会の会員様かどうかを選んで送信してください。</p>
+          </div>
+          <div class="flow-card">
+            <span class="flow-step">STEP 2</span>
+            <h4>メールで「決済リンク」をお送りします</h4>
+            <p>ご入力いただいたメールアドレス宛に、お手続き用の決済リンクをご案内いたします。</p>
+          </div>
+          <div class="flow-card">
+            <span class="flow-step">STEP 3</span>
+            <h4>「会員の合言葉」が届き、すぐ入室完了</h4>
+            <p>お手続き確認後、会員専用ルームに入るための「合言葉」をメールでお送りします。その日からツールやチャットをご利用いただけます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 3.5 あなたの業種・お店専用のオーダーメイド制作・個別指導・経営相談（別途承ります） -->
+    <section class="custom-orders-sec" id="custom-services">
+      <div class="container">
+        <p class="ms-eyebrow">BESPOKE CREATION, COACHING &amp; CONSULTING</p>
+        <h2 class="ms-sec-title">あなたのお店・お仕事専用の「オリジナル制作・個別指導・経営相談」も別途承ります</h2>
+        <p class="custom-orders-lead">メンバーシップ（月額 2,980円）は共通の実務アプリ・プロンプト・相談ボードが使い放題になるサービスですが、<strong>「うちのお店専用のオリジナルアプリやホームページを作ってほしい」「自分の業種に合わせたAIの使い方を先生から直接教わりたい」</strong>という方には、現場経験30年以上のプロデューサーが個別設計・マンツーマン指導で別途お作りいたします。</p>
+
+        <div class="custom-orders-grid">
+          <article class="custom-order-card featured-gold">
+            <div>
+              <span class="co-badge gold">会員様・期間限定特別価格</span>
+              <h3>QRコード名刺 ＋ スマホ専用1枚サイト制作</h3>
+              <div class="co-price">特別価格 19,800円<small>（税込／通常価格 29,800円〜39,800円）</small></div>
+              <p>紙の名刺とスマホ専用Web窓口を一体設計。渡した名刺からメニュー・地図・ワンタップ電話予約まで24時間働く営業マンに仕上げます。</p>
+            </div>
+            <a class="co-btn" href="contact.html">この制作を相談・申し込む →</a>
+          </article>
+
+          <article class="custom-order-card">
+            <div>
+              <span class="co-badge">オーダーメイド構築</span>
+              <h3>業種別オリジナルホームページ・独自アプリ開発</h3>
+              <div class="co-price">39,800円〜150,000円〜<small>（税込・規模や独自計算機能によりお見積り）</small></div>
+              <p>お店の品格に合わせたオリジナル1枚サイト（39,800円〜99,800円）から、複数ページ構成・自社専用の原価計算やシミュレーター搭載の本格サイト（150,000円〜）まで承ります。</p>
+            </div>
+            <a class="co-btn" href="contact.html">制作・お見積りを相談する →</a>
+          </article>
+
+          <article class="custom-order-card">
+            <div>
+              <span class="co-badge">AI活用・バイブコーディング講師</span>
+              <h3>個別AI実践講座・マンツーマン指導（90分）</h3>
+              <div class="co-price">90分 15,000円<small>（税込／対面・オンライン対応・出張は別途実費）</small></div>
+              <p>「自分の店専用のPOPや計算ツールを作れるようになりたい」「ChatGPTやGeminiを日々の事務・集客にどう組み込むか手取り足取り教わりたい」方向けの90分実践レッスンです。</p>
+            </div>
+            <a class="co-btn" href="contact.html">個別講座を予約する →</a>
+          </article>
+
+          <article class="custom-order-card">
+            <div>
+              <span class="co-badge">30年以上の店舗経営経験</span>
+              <h3>商売の動線設計・集客＆経営スポット相談（90分）</h3>
+              <div class="co-price">90分 15,000円<small>（税込／完全予約制）</small></div>
+              <p>飲食・小売30年以上の現場感覚と最新AI・Googleマップ対策を掛け合わせ、売上改善・業務効率化・メニューや価格の見直しまで一緒に設計図を描きます。</p>
+            </div>
+            <a class="co-btn" href="contact.html">経営相談を予約する →</a>
+          </article>
+        </div>
+
+        <div class="custom-orders-note">
+          <strong>💡 まずはメンバーシップで試してからでも、最初から個別制作をご依頼いただいても大丈夫です。</strong><br>
+          「自分の業種ならどれから始めるのが一番利益が残るか？」も、お話を伺いながら正直にご提案いたします。無理な営業は一切いたしません。
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. メンバーシップ専用お申し込みフォーム -->
+    <section class="apply-wrap" id="apply-form">
+      <div class="container">
+        <div class="apply-box">
+          <h2>📝 AI実践メンバーシップ 専用お申し込みフォーム</h2>
+          <p>必要事項をご入力のうえ送信してください。折り返しご入力いただいたメールアドレス宛に、お手続きのご案内をお送りいたします。</p>
+
+          <form id="membershipApplyForm">
+            <div class="form-group">
+              <label class="field-label" for="msName">お名前<span class="req-badge">必須</span></label>
+              <input class="form-input" type="text" id="msName" name="name" placeholder="例：小田原 太郎" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="msShop">屋号・会社名<span class="opt-badge">任意</span></label>
+              <input class="form-input" type="text" id="msShop" name="shop" placeholder="例：〇〇食堂 ／ 株式会社〇〇">
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="msEmail">メールアドレス（決済リンク・会員合言葉の送付先）<span class="req-badge">必須</span></label>
+              <input class="form-input" type="email" id="msEmail" name="email" placeholder="例：info@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="msTel">お電話番号<span class="req-badge">必須</span></label>
+              <input class="form-input" type="tel" id="msTel" name="tel" placeholder="例：090-0000-0000" required>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">小田原青色申告会の会員様ですか？<span class="req-badge">必須</span></label>
+              <div class="radio-card-group">
+                <label class="radio-card">
+                  <input type="radio" name="memberType" value="小田原青色申告会 会員" required>
+                  <div>
+                    <strong>はい（小田原青色申告会の会員です）</strong>
+                    <span>会員様向けの特別案内にてご連絡いたします。</span>
+                  </div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="memberType" value="一般お申し込み（月額2,980円）" required>
+                  <div>
+                    <strong>いいえ（一般お申し込み）</strong>
+                    <span>通常プラン（月額 2,980円・税込）にてご連絡いたします。</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="msNote">使ってみたいツール・ご質問など<span class="opt-badge">任意</span></label>
+              <textarea class="form-textarea" id="msNote" name="note" placeholder="例：POP作成ツールを使ってみたい／見積書アプリについて知りたい など"></textarea>
+            </div>
+
+            <button type="submit" class="submit-ms-btn" id="msSubmitBtn">この内容でメンバーシップを申し込む →</button>
+          </form>
+
+          <div class="form-result-box" id="msFormResult" role="status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="AIGON_LAB_logo_gold.png" alt="AIGON.LAB" width="210" height="62" loading="lazy">
+        <p><span class="nw">空間と商売の動線設計 ×</span><span class="nw">実戦型AIビジネスプロデューサー</span></p>
+      </div>
+      <nav class="footer-nav" aria-label="フッターメニュー">
+        <a href="index.html">トップページ</a>
+        <a href="index.html#service">事業内容・サービス</a>
+        <a href="index.html#works">制作実績・サンプル</a>
+        <a href="index.html#contact">お問い合わせ・会員室</a>
+        <a href="tokusho.html">特定商取引法に基づく表記</a>
+        <a href="privacy.html">プライバシーポリシー</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 AIGON.LAB（表示版：membership-lp-r11-20261209-gas-live）</span>
+      <span>サイト制作：エスプリ・アルティザン</span>
+    </div>
+  </footer>
+
+  <!-- ▼ どれを押しても同じ大きさ・同じ形で広がる拡大モーダル ▼ -->
+  <div class="uniform-modal-overlay" id="uniformModal" aria-hidden="true">
+    <div class="uniform-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="uniformModalTitle">
+      <div class="uniform-modal-head">
+        <h3 class="uniform-modal-title" id="uniformModalTitle">ツール画面</h3>
+        <button type="button" class="uniform-modal-close" id="uniformModalClose">× 閉じる</button>
+      </div>
+      <div class="uniform-modal-stage">
+        <img id="uniformModalImg" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      // 0. すぐ前のページへ戻るボタン
+      function goBackSafe(e) {
+        if (document.referrer && document.referrer.indexOf(window.location.host) !== -1 && window.history.length > 1) {
+          e.preventDefault();
+          window.history.back();
+        }
+      }
+      var backBtn = document.getElementById('goBackPrevBtn');
+      var dockBackBtn = document.getElementById('dockBackBtn');
+      if (backBtn) backBtn.addEventListener('click', goBackSafe);
+      if (dockBackBtn) dockBackBtn.addEventListener('click', goBackSafe);
+
+      // 1. 文字サイズ切り替え
+      var fontBtn = document.getElementById('fontSizeToggle');
+      if (fontBtn) {
+        fontBtn.addEventListener('click', function () {
+          var isLarge = document.documentElement.classList.toggle('text-large');
+          fontBtn.textContent = isLarge ? '文字サイズ：拡大中' : '文字サイズ：標準';
+          fontBtn.classList.toggle('active', isLarge);
+          fontBtn.setAttribute('aria-pressed', isLarge ? 'true' : 'false');
+        });
+      }
+
+      // 2. 小さな枠を押すと「同じ大きさ・同じ形」で広がる拡大モーダル
+      var uModal = document.getElementById('uniformModal');
+      var uImg = document.getElementById('uniformModalImg');
+      var uTitle = document.getElementById('uniformModalTitle');
+      var uClose = document.getElementById('uniformModalClose');
+
+      document.querySelectorAll('.js-open-uniform').forEach(function (btnEl) {
+        btnEl.addEventListener('click', function () {
+          if (!uModal || !uImg) return;
+          uImg.src = btnEl.getAttribute('data-src') || '';
+          uImg.alt = btnEl.getAttribute('data-title') || '';
+          if (uTitle) uTitle.textContent = btnEl.getAttribute('data-title') || 'ツール画面';
+          uModal.classList.add('is-open');
+          uModal.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      function closeUniformModal() {
+        if (!uModal) return;
+        uModal.classList.remove('is-open');
+        uModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      if (uClose) uClose.addEventListener('click', closeUniformModal);
+      if (uModal) {
+        uModal.addEventListener('click', function (e) {
+          if (e.target === uModal) closeUniformModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && uModal && uModal.classList.contains('is-open')) {
+          closeUniformModal();
+        }
+      });
+
+      // 3. サンプルプロンプトのコピー
+      document.querySelectorAll('.copy-sample-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetEl = document.getElementById(btn.getAttribute('data-target'));
+          if (!targetEl) return;
+          var text = targetEl.innerText;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var oldText = btn.textContent;
+              btn.textContent = 'コピーしました！';
+              setTimeout(function () { btn.textContent = oldText; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      });
+
+      // 4. メンバーシップ申し込みフォーム送信（Google Apps Script連携用URL）
+      // ▼ 4. Google Apps Script（スプレッドシート記録＋メール通知）と Stripe 決済リンク設定 ▼
+      // 1) GASを「ウェブアプリ（アクセスできるユーザー：全員）」でデプロイしたURLを貼り付けます
+      var GAS_MEMBERSHIP_URL = "https://script.google.com/macros/s/AKfycbxRyJoXWbhOSndBTKIyJSbCv5gd1j8QDrRiM05K2aDkb8PsJLK0PlB9DOQA4lFWh3x9jA/exec";
+
+      // 2) Stripe決済リンク（Payment Link）ができたら "" の中にURLを入れてください（空欄でも申し込み受付は動きます）
+      var STRIPE_LINK_STANDARD_2980 = "";
+      var STRIPE_LINK_AOIRO_980 = "";
+
+      var form = document.getElementById('membershipApplyForm');
+      var submitBtn = document.getElementById('msSubmitBtn');
+      var resultBox = document.getElementById('msFormResult');
+
+      if (form) {
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var checkedRadio = form.querySelector('input[name="memberType"]:checked');
+          var payload = {
+            type: 'membership_application',
+            submittedAt: new Date().toLocaleString('ja-JP'),
+            name: document.getElementById('msName').value.trim(),
+            shop: document.getElementById('msShop').value.trim(),
+            email: document.getElementById('msEmail').value.trim(),
+            tel: document.getElementById('msTel').value.trim(),
+            memberType: checkedRadio ? checkedRadio.value : '',
+            note: document.getElementById('msNote').value.trim()
+          };
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = '送信しています...';
+          }
+
+          try {
+            if (GAS_MEMBERSHIP_URL) {
+              await fetch(GAS_MEMBERSHIP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              resultBox.classList.remove('is-error');
+              var isAoiro = payload.memberType.indexOf('青色申告会') !== -1;
+              var stripeUrl = isAoiro ? STRIPE_LINK_AOIRO_980 : STRIPE_LINK_STANDARD_2980;
+              var stripeBtnHtml = stripeUrl
+                ? '<br><br><a href="' + stripeUrl + '" target="_blank" rel="noopener noreferrer" ' +
+                  'style="display:inline-block;padding:12px 22px;background:#f3d28b;color:#090d16;font-weight:900;border-radius:6px;text-decoration:none;">' +
+                  '💳 今すぐStripe決済手続きへ進む →</a>'
+                : '<br>※決済リンクは折り返しご入力いただいたメールアドレス宛にお送りいたします。';
+
+              resultBox.innerHTML =
+                '<strong>✓ メンバーシップのお申し込みを受け付けました！</strong><br>' +
+                'ご入力いただいたメールアドレス（<strong>' + payload.email + '</strong>）宛に、お手続きのご案内をお送りいたします。' +
+                stripeBtnHtml +
+                '<br><small style="opacity:0.9;">※1日経ってもメールが届かない場合は、お電話（090-3988-9970）までお気軽にご連絡ください。</small>';
+              resultBox.style.display = 'block';
+              form.reset();
+            } else {
+              var subject = '【AIGON.LAB】メンバーシップ申し込み（' + payload.name + ' 様）';
+              var body =
+                'AIGON.LAB AI実践メンバーシップに申し込みます。\n\n' +
+                '■ お名前：' + payload.name + '\n' +
+                '■ 屋号・会社名：' + (payload.shop || 'なし') + '\n' +
+                '■ メールアドレス：' + payload.email + '\n' +
+                '■ お電話番号：' + payload.tel + '\n' +
+                '■ 会員区分：' + payload.memberType + '\n' +
+                '■ ご質問・使いたいツール：' + (payload.note || 'なし') + '\n';
+              resultBox.classList.remove('is-error');
+              resultBox.innerHTML =
+                '<strong>✓ 入力内容を確認しました！</strong><br>' +
+                '下のボタンを押してメールを送信すると、お申し込みが完了します。<br><br>' +
+                '<a href="mailto:info@toretamoo.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) + '" ' +
+                'style="display:inline-block;padding:11px 20px;background:#f3d28b;color:#090d16;font-weight:900;border-radius:6px;text-decoration:none;">' +
+                '📩 この内容で申込メールを送信する →</a>';
+              resultBox.style.display = 'block';
+            }
+          } catch (err) {
+            console.error(err);
+            resultBox.classList.add('is-error');
+            resultBox.textContent = '送信中に通信エラーが発生しました。恐れ入りますがお電話（090-3988-9970）またはお問い合わせフォームよりご連絡ください。';
+            resultBox.style.display = 'block';
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'この内容でメンバーシップを申し込む →';
+            }
+          }
+        });
+      }
+    })();
+  </script>
+
+  <!-- 画面右下でいつでも押せる「前のページに戻る」「上へ」フローティングバー -->
+  <div class="floating-nav-dock" role="navigation" aria-label="クイック移動">
+    <a class="dock-btn" href="index.html#contact" id="dockBackBtn">← 前のページに戻る</a>
+    <a class="dock-btn gold" href="#top">↑ 一番上へ</a>
+  </div>
+
+</body>
+</html>

@@ -323,7 +323,7 @@
       opacity: 0.88;
     }
 
-    /* カテゴリー別制作実績カード */
+    /* カテゴリー別制作実績カード（同一ドメインiframeライブプレビュー方式） */
     .works-category {
       margin-top: 40px;
     }
@@ -348,6 +348,11 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
     }
     .live-preview-box {
       display: block;
@@ -459,7 +464,7 @@
       opacity: 1 !important;
     }
 
-    /* 活動日誌リアルタイム枠（高さ固定スライダー＋タイルグリッド＋3行抜粋開閉式） */
+    /* 活動日誌リアルタイム枠（高さ固定スライダー＋タイルグリッド＋クリックでA5判拡大モーダル） */
     #blog .section-head h2 {
       font-size: clamp(1.35rem, 2.4vw, 1.95rem) !important;
       line-height: 1.35 !important;
@@ -512,6 +517,13 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .journal-entry-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(140, 109, 46, 0.16);
+      border-color: #8c6d2e;
     }
     .journal-entry-card h4 {
       margin: 0 0 6px 0;
@@ -538,15 +550,10 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .journal-entry-card.is-open p.journal-body {
-      display: block;
-      -webkit-line-clamp: unset;
-      overflow: visible;
-    }
     .journal-toggle-btn {
       margin-top: 10px;
       align-self: flex-start;
-      background: transparent;
+      background: #ffffff;
       color: #8c6d2e;
       border: 1px solid #8c6d2e;
       border-radius: 999px;
@@ -556,9 +563,143 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
+    .journal-entry-card:hover .journal-toggle-btn,
     .journal-toggle-btn:hover {
       background: #8c6d2e;
       color: #ffffff;
+    }
+
+    /* ▼ クリック時にポワンと広がるA5判〜ハガキサイズの読書モーダル（スマホ最適化版） ▼ */
+    .journal-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .journal-modal-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .journal-modal-paper {
+      background: #fffdf9;
+      color: #191b1f;
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      border-radius: 16px;
+      border: 2px solid #8c6d2e;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: scale(0.85);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .journal-modal-overlay.is-open .journal-modal-paper {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .journal-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid rgba(140, 109, 46, 0.3);
+      background: #faf6ed;
+      flex-shrink: 0;
+    }
+    .journal-modal-date {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #8c6d2e;
+      margin-bottom: 4px;
+    }
+    .journal-modal-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #191b1f;
+      margin: 0;
+    }
+    .journal-modal-close {
+      flex: none;
+      background: #191b1f;
+      border: 1px solid #8c6d2e;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f3d28b;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+    .journal-modal-close:hover {
+      opacity: 0.85;
+    }
+    .journal-modal-body {
+      padding: 22px 24px 28px;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: #1f2937;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1 0 auto;
+    }
+    .journal-modal-footer {
+      padding: 14px 22px 20px;
+      border-top: 1px solid rgba(140, 109, 46, 0.22);
+      background: #faf6ed;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .journal-modal-close-bottom {
+      background: #8c6d2e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 32px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    @media (max-width: 768px) {
+      .journal-modal-overlay {
+        padding: 8px;
+      }
+      .journal-modal-paper {
+        max-width: 100%;
+        height: 92dvh;
+        max-height: 92dvh;
+        border-radius: 12px;
+      }
+      .journal-modal-header {
+        padding: 16px 16px 12px;
+      }
+      .journal-modal-title {
+        font-size: 1.12rem;
+        line-height: 1.4;
+      }
+      .journal-modal-body {
+        padding: 18px 16px 24px;
+        font-size: 1.06rem;
+        line-height: 1.85;
+      }
     }
 
     /* お問い合わせ・会員室（見出し1行固定＆会員室ボックス） */
@@ -615,6 +756,87 @@
       margin: 0 0 14px 0;
       line-height: 1.65;
     }
+    .mr-signup-guide {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(243, 210, 139, 0.35);
+    }
+    .mr-signup-badge {
+      display: inline-block;
+      background: rgba(243, 210, 139, 0.16);
+      color: #f3d28b;
+      border: 1px solid rgba(243, 210, 139, 0.5);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .mr-signup-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      line-height: 1.45;
+    }
+    .mr-signup-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f3d28b;
+      margin: 0 0 8px 0;
+    }
+    .mr-signup-price small {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+    .mr-benefit-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 14px 0;
+    }
+    .mr-benefit-list li {
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: #f1f5f9;
+      padding: 5px 0 5px 1.4em;
+      position: relative;
+    }
+    .mr-benefit-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #f3d28b;
+      font-weight: 700;
+    }
+    .mr-benefit-list li strong {
+      color: #f3d28b;
+    }
+    .mr-join-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16 !important;
+      font-size: 0.9rem;
+      font-weight: 900;
+      border-radius: 6px;
+      text-decoration: none;
+      border: 1px solid #f3d28b;
+      transition: opacity 0.2s ease;
+    }
+    .mr-join-btn:hover {
+      opacity: 0.9;
+    }
+    .mr-signup-note {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
     .member-room-links {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -660,17 +882,277 @@
       padding: 8px;
       font-size: 0.78rem;
     }
+
+    /* ▼ 小田原青色申告会「青色十色（あおいろといろ）」の自然なご案内カード ▼ */
+    .aoiro-banner-wrap {
+      margin-top: 28px;
+    }
+    .aoiro-info-card {
+      background: #faf8f3;
+      border: 1px solid rgba(140, 109, 46, 0.42);
+      border-left: 5px solid #8c6d2e;
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+    }
+    .aoiro-info-text {
+      flex: 1 1 320px;
+    }
+    .aoiro-info-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #8c6d2e;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .aoiro-info-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: #191b1f;
+    }
+    .aoiro-info-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: #44474e;
+    }
+    .aoiro-link-btn {
+      flex: 0 0 auto;
+      display: inline-block;
+      text-align: center;
+      padding: 12px 22px;
+      background: #8c6d2e;
+      color: #ffffff !important;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    @media (max-width: 640px) {
+      .aoiro-link-btn {
+        width: 100%;
+      }
+    }
+    .aoiro-link-btn:hover {
+      opacity: 0.9;
+    }
+    .bookmark-tiny-note {
+      margin: 14px 0 0 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #55585e;
+    }
+  
+    /* メンバーシップLPへの大型誘導バナー */
+    .membership-hero-btn {
+      background: linear-gradient(135deg, #f3d06b, #c89d28) !important;
+      color: #090d16 !important;
+      border: 1px solid #f3d28b !important;
+      font-weight: 900 !important;
+    }
+    .membership-spotlight-wrap {
+      margin-top: 34px;
+      background: linear-gradient(135deg, #0b1120 0%, #16213a 100%);
+      border: 2px solid #8c6d2e;
+      border-radius: 14px;
+      padding: 28px 26px;
+      color: #ffffff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .membership-spotlight-text {
+      flex: 1 1 420px;
+    }
+    .membership-spotlight-badge {
+      display: inline-block;
+      background: rgba(243, 210, 139, 0.18);
+      border: 1px solid #f3d28b;
+      color: #f3d28b;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .membership-spotlight-text h3 {
+      font-size: clamp(1.22rem, 2.2vw, 1.62rem);
+      line-height: 1.4;
+      color: #ffffff;
+      margin: 0 0 10px 0;
+    }
+    .membership-spotlight-text h3 em {
+      font-style: normal;
+      color: #f3d28b;
+    }
+    .membership-spotlight-text p {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .membership-spotlight-cta {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 260px;
+    }
+    @media (max-width: 680px) {
+      .membership-spotlight-cta {
+        width: 100%;
+      }
+    }
+    .membership-spotlight-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16 !important;
+      font-size: 0.98rem;
+      font-weight: 900;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #f3d28b;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .membership-spotlight-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .membership-spotlight-sub {
+      font-size: 0.78rem;
+      color: #f3d28b;
+      font-weight: 700;
+    }
+
+  
+    /* クイック情報直下の「メンバーシップ会員（月額2,980円）」大型バナー */
+    .top-membership-banner-sec {
+      padding: 28px 0;
+      background: #f6f3ec;
+      border-bottom: 1px solid rgba(140, 109, 46, 0.25);
+    }
+    .top-membership-box {
+      background: linear-gradient(135deg, #090e1a 0%, #16223c 100%);
+      border: 2px solid #8c6d2e;
+      border-radius: 14px;
+      padding: 26px 28px;
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .top-membership-main {
+      flex: 1 1 420px;
+    }
+    .top-membership-title {
+      font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+      font-weight: 900;
+      color: #f3d28b;
+      margin: 0 0 8px 0;
+      line-height: 1.3;
+    }
+    .top-membership-sub {
+      font-size: 0.94rem;
+      color: #f1f5f9;
+      margin: 0;
+      line-height: 1.7;
+    }
+    .top-membership-cta {
+      flex: 0 0 auto;
+      min-width: 240px;
+    }
+    @media (max-width: 680px) {
+      .top-membership-box {
+        padding: 22px 18px;
+      }
+      .top-membership-cta {
+        width: 100%;
+      }
+    }
+    .top-membership-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, #f3d06b, #c89d28);
+      color: #090d16 !important;
+      font-size: 1rem;
+      font-weight: 900;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #f3d28b;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .top-membership-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+  
+    /* 会員室入口の訴求強化（作業効率化・中身予告・クリック誘導） */
+    .mr-dramatic-hook {
+      background: rgba(243, 210, 139, 0.12);
+      border-left: 4px solid #f3d28b;
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      margin: 12px 0 14px 0;
+    }
+    .mr-dramatic-hook strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #f3d28b;
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+    .mr-dramatic-hook span {
+      display: block;
+      font-size: 0.82rem;
+      color: #f1f5f9;
+      line-height: 1.65;
+    }
+    .mr-preview-cta-guide {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(243, 210, 139, 0.45);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #f8fafc;
+    }
+    .mr-preview-cta-guide strong {
+      color: #f3d28b;
+    }
+
   </style>
 <style id="r2-small-fixes">button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #f3d28b;outline-offset:3px} .card-grid>*{min-width:0} @media(max-width:420px){.card-grid{grid-template-columns:1fr}}</style>
 <style id="sp-header-fit">
-  /* スマホ幅で上の帯がはみ出して、ページ全体が左に寄る問題の追加修正（既存CSSは変更しない） */
   @media (max-width: 600px) {
     .site-header .header-inner { gap: 8px !important; }
     .site-header .brand-logo { width: 120px !important; height: auto !important; }
     .site-header .font-size-btn { padding: 5px 9px !important; font-size: 0.72rem !important; }
     .site-header .menu-toggle { flex-shrink: 0 !important; }
   }
-  /* さらに狭い画面（表示サイズを大きくしているスマホなど）向けに、もう少し詰める */
   @media (max-width: 400px) {
     .site-header .header-inner { gap: 6px !important; }
     .site-header .brand-logo { width: 104px !important; }
@@ -680,16 +1162,12 @@
     .quick-info-grid strong,
     .quick-info-grid strong .nw { white-space: normal !important; overflow-wrap: anywhere; }
   }
-  /* メニューを開いたとき、項目が上の帯の中に閉じ込められて隠れる問題の修正：
-     帯に「ぼかし」がかかっていると、画面いっぱいに出すはずのメニューが帯の中に収まってしまう */
   body.menu-open .site-header {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 </style>
 <style id="sp-hero-tone">
-  /* 1) スマホでヒーロー画像の明るい渦が文字に重なって読みにくい問題：
-        暗い部分を文字の後ろに回し、流れ星のある辺りを見せ、薄い紺の膜で文字を浮かせる */
   @media (max-width: 700px) {
     .hero .hero-visual {
       background-position: 44% center !important;
@@ -700,7 +1178,6 @@
     .hero .hero-inner h1 em { color: #f0d195 !important; }
     .hero .hero-inner h1 { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85) !important; }
   }
-  /* 2) ページ最上部で、三本線ボタンが白っぽくて見えない問題 */
   @media (max-width: 960px) {
     body:not(.menu-open) .site-header:not(.is-scrolled) .menu-toggle {
       border-color: #b8a989 !important;
@@ -710,10 +1187,21 @@
   }
 </style>
 <style id="sp-contact-fit">
-  /* スマホで問い合わせ・会員室の枠が右にはみ出す問題の追加修正 */
   .contact-grid > *, .contact-grid form, .member-room-box, .contact-link-panel { min-width: 0 !important; max-width: 100% !important; }
   .contact input, .contact textarea, .contact select, .member-room-box input { max-width: 100% !important; box-sizing: border-box; }
   .contact h2, .contact h3, .contact p, .member-room-box * { overflow-wrap: anywhere; }
+</style>
+<style id="pc-size-fit">
+  /* パソコン表示：上のメニューを画面内に収め、見出しを少し小さくする */
+  @media (min-width: 961px) {
+    .site-header .header-inner { width: 100% !important; max-width: 1180px !important; margin: 0 auto !important; padding-left: 12px !important; padding-right: 12px !important; box-sizing: border-box !important; gap: 10px !important; }
+    .site-header .brand-logo { width: 140px !important; height: auto !important; }
+    .site-header .nav { flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: wrap !important; justify-content: center !important; gap: 4px 12px !important; }
+    .site-header .nav a { font-size: 0.78rem !important; }
+    .site-header .font-size-btn { flex-shrink: 0 !important; font-size: 0.76rem !important; padding: 5px 10px !important; }
+    .hero .hero-inner h1 { font-size: clamp(1.7rem, 3vw, 2.6rem) !important; line-height: 1.5 !important; }
+    .hero .hero-inner p { font-size: 1rem !important; }
+  }
 </style>
 </head>
 <body>
@@ -724,6 +1212,7 @@
       </a>
       <nav class="nav" data-nav aria-label="ページ内メニュー">
         <a href="#service">事業内容・サービス</a>
+        <a href="membership.html">メンバーシップ</a>
         <a href="#works">制作実績・サンプル</a>
         <a href="#profile">プロフィール・資格</a>
         <a href="#blog">活動日誌・ブログ</a>
@@ -744,6 +1233,7 @@
         <p>AIがコードを書く時代だからこそ、勝負を決めるのは「現場の設計図」です。<br>30年以上の店舗経営・空間設計の実績と最新AIを掛け合わせ、個人事業主・小規模企業の皆様に伴走します。</p>
         <div class="actions">
           <a class="btn primary" href="#service">事業内容・サービスを見る</a>
+          <a class="btn membership-hero-btn" href="membership.html">✨ AI実践メンバーシップを見る</a>
           <a class="btn secondary" href="#contact">お問い合わせ・お電話予約</a>
         </div>
       </div>
@@ -757,6 +1247,22 @@
         <div><span>SUPPORT</span><strong><span class="nw">ご相談は</span><span class="nw">予約制で承ります</span></strong></div>
       </div>
     </aside>
+
+    <!-- メンバーシップ会員（上部に配置・スクロール不要でアクセス可能） -->
+    <section class="top-membership-banner-sec" id="top-membership" aria-label="メンバーシップ会員案内">
+      <div class="container">
+        <div class="top-membership-box">
+          <div class="top-membership-main">
+            <h2 class="top-membership-title">メンバーシップ会員　月額 2,980円</h2>
+            <p class="top-membership-sub"><strong>【会員限定特典】</strong>POP・名刺作成、インボイス帳票、利益試算、コピペ用プロンプト、個別相談ボード「フェローチャットリンク（FCL）」が使い放題！事務・集客の手間と外注費をまとめて減らせます。</p>
+          </div>
+          <div class="top-membership-cta">
+            <a class="top-membership-btn" href="membership.html">メンバーシップ案内・申込へ →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
 
     <!-- 事業内容・サービス -->
     <section class="section alt outcomes" id="service">
@@ -802,16 +1308,27 @@
           </article>
           <article>
             <div>
-              <div class="plan-badge-wrap"><span class="plan-badge">会員様・期間限定特別価格</span></div>
+              <div class="plan-badge-wrap"><span class="plan-sub-label">MEMBERSHIP PLAN</span></div>
               <div class="plan-step-title">04 / 安心保守 ＋ AI実践メンバーシップ使い放題</div>
-              <div class="plan-price-note">通常価格 月額 3,000円 のところ</div>
-              <h3>月額 1,000円<small>（税込・1日約33円）</small></h3>
-              <p>サイトの更新保守・検索点検に加え、「AI業務ツール倉庫」と、実務に使える会員向けAIプロンプト集をご利用いただけます。</p>
+              <div class="plan-price-note">会員様専用ルーム・実務ツール＆プロンプト使い放題</div>
+              <h3>月額 2,980円<small>（税込・1日約99円）</small></h3>
+              <p>サイトの更新保守・検索点検に加え、会員様専用ルーム内の「厳選AIプロンプト集」「AI業務ツール倉庫」「フェローチャットリンク」のすべてをご利用いただけます。</p>
             </div>
             <div class="plan-action-slot" id="stripe-slot-member">
-              <a class="plan-action-btn" href="#contact">メンバーシップを申し込む →</a>
+              <a class="plan-action-btn" href="membership.html">メンバーシップ詳細・お申し込みへ →</a>
             </div>
           </article>
+        </div>
+        <div class="membership-spotlight-wrap">
+          <div class="membership-spotlight-text">
+            <span class="membership-spotlight-badge">✨ 個人事業主・小規模店舗向け｜実務アプリ＆相談ボード使い放題</span>
+            <h3>POP作成・見積書・利益試算・フェローチャットリンクまで<br><em>現場でそのまま使える「AI実践メンバーシップ」</em></h3>
+            <p><strong>【会員限定・使い放題】</strong>外注や高いソフトを毎月頼まなくても、POP作成・見積書・利益計算・文章作成・仲間との相談がこれひとつに集約。月額 2,980円（税込）・いつでも解約可能です。</p>
+          </div>
+          <div class="membership-spotlight-cta">
+            <a class="membership-spotlight-btn" href="membership.html">メンバーシップの中身・使い方を見る →</a>
+            <span class="membership-spotlight-sub">※実務ツール画面・プロンプト実例・申込フォームはこちら</span>
+          </div>
         </div>
         <p class="outcome-foot">「自分の業種ならどのプランが合うか？」も、ご相談時に画面をお見せしながら正直にお伝えします。無理な営業は一切いたしません。</p>
       </div>
@@ -864,7 +1381,7 @@
       </div>
     </div>
 
-    <!-- 制作実績・サンプル -->
+    <!-- 制作実績・サンプル（ロリポップ集約・全カードHP画面ライブプレビュー表示） -->
     <section class="section alt association" id="works">
       <div class="container">
         <div class="section-head">
@@ -880,8 +1397,8 @@
           <h3 class="works-category-title">A. スマホ専用1枚サイト・QR名刺連携（会員様限定 19,800円モデル実例）</h3>
           <div class="works-cards">
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/odawara-housui/" target="_blank" rel="noopener noreferrer" aria-label="炭火割烹 芳翠 様のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/odawara-housui/" title="炭火割烹 芳翠 様" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/odawara-housui/index.html" target="_blank" rel="noopener noreferrer" aria-label="炭火割烹 芳翠 様のトップ画面プレビュー">
+                <iframe src="samples/odawara-housui/index.html" title="炭火割烹 芳翠 様" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -890,7 +1407,7 @@
                   <h4>炭火割烹 芳翠 様</h4>
                   <p>名刺のQRコードからスマホで開いた瞬間に、お店の品格・お品書き・地図・ワンタップ電話予約まで親指ひとつで完結する実装事例です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/odawara-housui/" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
+                <a class="work-btn" href="samples/odawara-housui/index.html" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
               </div>
             </article>
             <article class="work-card">
@@ -915,8 +1432,8 @@
           <h3 class="works-category-title">B. 業種別オリジナル1枚サイト（39,800円〜99,800円モデル）</h3>
           <div class="works-cards">
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/cafe.html" target="_blank" rel="noopener noreferrer" aria-label="カフェ見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/cafe.html" title="カフェ・喫茶店向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/cafe.html" target="_blank" rel="noopener noreferrer" aria-label="カフェ見本のトップ画面プレビュー">
+                <iframe src="samples/cafe.html" title="カフェ・喫茶店向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -925,12 +1442,12 @@
                   <h4>カフェ・喫茶店向け 1枚サイト</h4>
                   <p>空間の空気感と季節メニューの魅力をスマホ画面で直感的に伝え、来店やテイクアウト予約へ繋げる設計です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/cafe.html" target="_blank" rel="noopener noreferrer">カフェ見本を開く →</a>
+                <a class="work-btn" href="samples/cafe.html" target="_blank" rel="noopener noreferrer">カフェ見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/french.html" target="_blank" rel="noopener noreferrer" aria-label="フレンチ見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/french.html" title="フレンチレストラン向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/french.html" target="_blank" rel="noopener noreferrer" aria-label="フレンチ見本のトップ画面プレビュー">
+                <iframe src="samples/french.html" title="フレンチレストラン向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -939,12 +1456,12 @@
                   <h4>フレンチレストラン向け 1枚サイト</h4>
                   <p>記念日やコース料理の特別感を損なわない上質な配色と、事前予約・アクセス案内をスムーズに行える構成です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/french.html" target="_blank" rel="noopener noreferrer">フレンチ見本を開く →</a>
+                <a class="work-btn" href="samples/french.html" target="_blank" rel="noopener noreferrer">フレンチ見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/izakaya.html" target="_blank" rel="noopener noreferrer" aria-label="居酒屋見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/izakaya.html" title="居酒屋・酒処向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/izakaya.html" target="_blank" rel="noopener noreferrer" aria-label="居酒屋見本のトップ画面プレビュー">
+                <iframe src="samples/izakaya.html" title="居酒屋・酒処向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -953,12 +1470,12 @@
                   <h4>居酒屋・酒処向け 1枚サイト</h4>
                   <p>名物料理・地酒のラインナップ・宴会コース・当日の空席確認電話まで、仕事帰りのスマホ閲覧に最適化したモデルです。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/izakaya.html" target="_blank" rel="noopener noreferrer">居酒屋見本を開く →</a>
+                <a class="work-btn" href="samples/izakaya.html" target="_blank" rel="noopener noreferrer">居酒屋見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/washoku.html" target="_blank" rel="noopener noreferrer" aria-label="和食見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/washoku.html" title="和食・割烹向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/washoku.html" target="_blank" rel="noopener noreferrer" aria-label="和食見本のトップ画面プレビュー">
+                <iframe src="samples/washoku.html" title="和食・割烹向け 1枚サイト" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -967,12 +1484,12 @@
                   <h4>和食・割烹向け 1枚サイト</h4>
                   <p>季節の食材や職人の技を落ち着いた和のレイアウトで表現し、接待や会食の予約問い合わせに繋げる構成です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/washoku.html" target="_blank" rel="noopener noreferrer">和食見本を開く →</a>
+                <a class="work-btn" href="samples/washoku.html" target="_blank" rel="noopener noreferrer">和食見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/family.html" target="_blank" rel="noopener noreferrer" aria-label="家族向け見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/family.html" title="家族向けレストラン・食堂 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/family.html" target="_blank" rel="noopener noreferrer" aria-label="家族向け見本のトップ画面プレビュー">
+                <iframe src="samples/family.html" title="家族向けレストラン・食堂 1枚サイト" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -981,12 +1498,12 @@
                   <h4>家族向けレストラン・食堂 1枚サイト</h4>
                   <p>お子様連れでも安心な座敷・駐車場情報や人気メニューを分かりやすく掲載し、週末の家族外食に選ばれる設計です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/family.html" target="_blank" rel="noopener noreferrer">家族向け見本を開く →</a>
+                <a class="work-btn" href="samples/family.html" target="_blank" rel="noopener noreferrer">家族向け見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/hakamairi.html" target="_blank" rel="noopener noreferrer" aria-label="縁一寸木・お墓参り代行のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/hakamairi.html" title="縁一寸木・お墓参り代行 様" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/hakamairi.html" target="_blank" rel="noopener noreferrer" aria-label="縁一寸木・お墓参り代行のトップ画面プレビュー">
+                <iframe src="samples/hakamairi.html" title="縁一寸木・お墓参り代行 様" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -995,12 +1512,12 @@
                   <h4>縁一寸木・お墓参り代行 様</h4>
                   <p>飲食店以外の地域サービス業向けに、信頼感・料金体系・ご依頼の流れを分かりやすく整理したオリジナル1枚サイト見本です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/hakamairi.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
+                <a class="work-btn" href="samples/hakamairi.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer" aria-label="パーマ専門美容室 美しい髪 見本のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/utsukushii-kami.html" title="パーマ専門美容室 美しい髪 1枚サイト" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer" aria-label="パーマ専門美容室「美しい髪」のトップ画面プレビュー">
+                <iframe src="samples/utsukushii-kami.html" title="パーマ専門美容室「美しい髪」" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -1009,12 +1526,12 @@
                   <h4>パーマ専門美容室「美しい髪」</h4>
                   <p>風になびく艶髪GIFビジュアル・妖艶な料金メニュー・Googleマップ・電話＆予約フォーム・名刺・QRコードまで1枚にまとめた美容室サイト見本です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer">美容室見本を開く →</a>
+                <a class="work-btn" href="samples/utsukushii-kami.html" target="_blank" rel="noopener noreferrer">美容室見本を開く →</a>
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box desktop-view" href="https://toretamoo.com/tenjiCorp/tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer" aria-label="Esprit Artisan 飲食店専門HP制作見本のトップ画面プレビュー">
-                <iframe src="https://toretamoo.com/tenjiCorp/tools/restaurant-hp-sample.html" title="Esprit Artisan 飲食店専門ホームページ制作" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box desktop-view" href="tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer" aria-label="Esprit Artisan 飲食店専門HPのトップ画面プレビュー">
+                <iframe src="tools/restaurant-hp-sample.html" title="Esprit Artisan（飲食店専門HP制作）" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -1023,7 +1540,7 @@
                   <h4>Esprit Artisan（飲食店専門ホームページ制作）</h4>
                   <p>飲食業20年の現場視点で設計した飲食店専門HPサンプル。料理写真スライド、3プラン料金比較表、制作の流れ、クリック拡大ギャラリーを備えています。</p>
                 </div>
-                <a class="work-btn" href="https://toretamoo.com/tenjiCorp/tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer">飲食店HP見本を開く →</a>
+                <a class="work-btn" href="tools/restaurant-hp-sample.html" target="_blank" rel="noopener noreferrer">飲食店HP見本を開く →</a>
               </div>
             </article>
           </div>
@@ -1034,8 +1551,8 @@
           <h3 class="works-category-title">C. 本格ホームページ構築・独自シミュレーター搭載（150,000円〜クラス）</h3>
           <div class="works-cards">
             <article class="work-card">
-              <a class="live-preview-box desktop-view" href="https://aigon-lab.github.io/suzusan-site/" target="_blank" rel="noopener noreferrer" aria-label="株式会社SUZUSAN 様のトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/suzusan-site/" title="株式会社SUZUSAN 様" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box desktop-view" href="samples/suzusan-site/index.html" target="_blank" rel="noopener noreferrer" aria-label="株式会社SUZUSAN 様のトップ画面プレビュー">
+                <iframe src="samples/suzusan-site/index.html" title="株式会社SUZUSAN 様" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -1044,7 +1561,7 @@
                   <h4>株式会社SUZUSAN 様（高天井用LED照明 BWHシリーズ）</h4>
                   <p>法人コーポレートサイトに加え、訪問者がその場でLED化の目安と電気代削減効果を試算できる「照度計算シミュレーター」を内蔵しています。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/suzusan-site/" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
+                <a class="work-btn" href="samples/suzusan-site/index.html" target="_blank" rel="noopener noreferrer">実際のサイトを開く →</a>
               </div>
             </article>
             <article class="work-card">
@@ -1062,8 +1579,8 @@
               </div>
             </article>
             <article class="work-card">
-              <a class="live-preview-box" href="https://aigon-lab.github.io/gon-html-test/samples/kinari/index.html" target="_blank" rel="noopener noreferrer" aria-label="kinariのトップ画面プレビュー">
-                <iframe src="https://aigon-lab.github.io/gon-html-test/samples/kinari/index.html" title="kinari 複数ページモデル" loading="lazy" scrolling="no"></iframe>
+              <a class="live-preview-box" href="samples/kinari/index.html" target="_blank" rel="noopener noreferrer" aria-label="kinariのトップ画面プレビュー">
+                <iframe src="samples/kinari/index.html" title="kinari 複数ページモデル" loading="lazy" scrolling="no"></iframe>
                 <span class="live-preview-overlay"></span>
               </a>
               <div class="work-card-body">
@@ -1072,7 +1589,7 @@
                   <h4>kinari（メニュー／採用／パーティー／ニュース完備）</h4>
                   <p>トップ・お品書き・お知らせ・パーティー案内・採用情報・アクセスの全6ページを備えた本格店舗サイト構成です。</p>
                 </div>
-                <a class="work-btn" href="https://aigon-lab.github.io/gon-html-test/samples/kinari/index.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
+                <a class="work-btn" href="samples/kinari/index.html" target="_blank" rel="noopener noreferrer">見本サイトを開く →</a>
               </div>
             </article>
             <article class="work-card">
@@ -1093,7 +1610,7 @@
         </div>
 
         <p style="margin-top:24px;text-align:center;">
-          <a class="work-btn" style="display:inline-block;width:auto;padding:13px 28px;" href="https://aigon-lab.github.io/gon-html-test/samples/index_samples.html" target="_blank" rel="noopener noreferrer">制作サンプル一覧ページをまとめて見る →</a>
+          <a class="work-btn" style="display:inline-block;width:auto;padding:13px 28px;" href="samples/index_samples.html" target="_blank" rel="noopener noreferrer">制作サンプル一覧ページをまとめて見る →</a>
         </p>
       </div>
     </section>
@@ -1213,7 +1730,7 @@
 
         <div class="firebase-feed-slot" id="firebase-post-area">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-            <strong style="font-size:1.02rem; color:#191b1f;">📝 現場のひとこと活動日誌（枠内スクロールで閲覧できます）</strong>
+            <strong style="font-size:1.02rem; color:#191b1f;">📝 現場のひとこと活動日誌（カードを押すと大きく広がって読めます）</strong>
             <button type="button" id="reload-journals" class="work-btn" style="width:auto; padding:6px 14px; font-size:0.8rem;">最新の内容を取得</button>
           </div>
           <p id="journals-status" style="margin:0 0 6px 0; font-size:0.84rem; color:#8c6d2e;" role="status"></p>
@@ -1238,12 +1755,34 @@
           <div class="member-room-box" id="member-room-slot">
             <div id="mr-lock-view">
               <h3>🔒 メンバーシップ会員様専用ルーム</h3>
-              <p>ご登録時にお送りした「会員の合言葉」を入力すると、現場でそのまま使える厳選AIプロンプト集・AI業務ツール倉庫・会員交流チャットをご利用いただけます。</p>
+              <p>すでに会員の方は、ご登録時にお送りした「会員の合言葉」を入力して入室してください。<br>まだ会員でない方は、<a href="membership.html" style="color:#f3d28b;font-weight:700;text-decoration:underline;">メンバーシップ案内・申込ページ</a>から内容をご確認いただけます。</p>
               <form id="mr-login-form" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
                 <input type="password" id="mr-pass-input" placeholder="会員の合言葉を入力" autocomplete="current-password" required style="flex:1 1 160px; padding:10px 12px; border-radius:6px; border:1px solid #8c6d2e; background:#ffffff; color:#191b1f; font-size:0.95rem;">
                 <button type="submit" id="mr-unlock-btn" class="member-room-btn" style="border:none; cursor:pointer; padding:10px 18px;">会員室に入る</button>
               </form>
               <p id="mr-error-msg" role="status" style="color:#f87171; font-size:0.82rem; margin:8px 0 0 0; display:none;"></p>
+
+              <!-- ▼ まだ会員でない方向けの入会案内・会員特典 ▼ -->
+              <div class="mr-signup-guide">
+                <span class="mr-signup-badge">✨ 初めての方へ｜作業が劇的にラクになる会員特典</span>
+                <div class="mr-dramatic-hook">
+                  <strong>日々の事務・POP作成・利益計算・文章作りが劇的にラクになる！</strong>
+                  <span>高い専用ソフトを別々に契約しなくても、現場で使える実務アプリ・コピペ用プロンプト・相談チャットがすべて使い放題になります。</span>
+                </div>
+                <div class="mr-signup-title">会員特典として、以下の機能がすべて使い放題になります</div>
+                <div class="mr-signup-price">月額 2,980円<small>（税込・いつでも解約可能）</small></div>
+                <ul class="mr-benefit-list">
+                  <li><strong>会員特典① AI業務ツール倉庫（使い放題）：</strong>POP・名刺作成、インボイス対応の見積書・請求書、利益シミュレーター、現金出納帳、音声メモなどを収録</li>
+                  <li><strong>会員特典② 厳選AIプロンプト集（使い放題）：</strong>口コミ返信・POP＆LINE案内・見積メールなど、貼るだけで整う指示文を収録</li>
+                  <li><strong>会員特典③ フェローチャットリンク（FCL・使い放題）：</strong>「これってどうやるの？」を気軽に相談・情報交換でき、X用宣伝文も作れる専用ボード</li>
+                </ul>
+                <div class="mr-preview-cta-guide">
+                  <strong>「次は何があるの？」「どんな画面でどう使うの？」</strong><br>
+                  中身・使い方・プロンプト実例・お申し込み方法をご覧になる方は、下のボタンをクリックしてください。
+                </div>
+                <a class="mr-join-btn" href="membership.html">中身・使い方・会員特典を見るにはこちらをクリック →</a>
+                <span class="mr-signup-note">※お申し込み手続き完了後、すぐに入室できる「会員の合言葉」をお送りいたします。</span>
+              </div>
             </div>
 
             <div id="mr-unlocked-view" style="display:none;">
@@ -1285,14 +1824,27 @@
         </div>
         <div class="contact-link-panel">
           <p>Webからのご相談予約・制作お申し込みはこちら</p>
-          <a class="btn primary" href="https://docs.google.com/forms/d/e/1FAIpQLSfqhCE4tf_DZw603gEdCoj67yVmScCM4gHvPb2d0lsDBsLhAA/viewform" target="_blank" rel="noopener noreferrer">ご相談予約・お申し込みフォーム</a>
-          <small>Googleフォームが開きます（24時間受付）。</small>
+          <a class="btn primary" href="contact.html">ご相談予約・お申し込みフォーム</a>
+          <small>専用のお問い合わせフォームが開きます（24時間受付）。</small>
           <div class="tel-box">
             <p style="font-size:0.88rem;margin-bottom:8px;">スマホからタップで直接お電話いただけます</p>
             <a class="btn-tel" href="tel:09039889970">📞 090-3988-9970</a>
             <small style="display:block;margin-top:6px;">受付時間：9:00〜18:00（出られない場合は折り返しいたします）</small>
           </div>
         </div>
+      </div>
+
+      <!-- ▼ 小田原青色申告会「青色十色（あおいろといろ）」のご案内 ▼ -->
+      <div class="container aoiro-banner-wrap">
+        <aside class="aoiro-info-card" aria-label="小田原青色申告会のご案内">
+          <div class="aoiro-info-text">
+            <span class="aoiro-info-tag">ODAWARA AOIRO ASSOCIATION</span>
+            <h4>小田原青色申告会の行事・広報紙のご案内</h4>
+            <p>小田原青色申告会の行事予定や各種ご案内は、公式広報紙「青色十色（あおいろといろ）」のページからご確認いただけます。</p>
+          </div>
+          <a class="aoiro-link-btn" href="https://www.aoiro-odawara.com/publicrelationsmagazine.html" target="_blank" rel="noopener noreferrer">📖 広報紙「青色十色（あおいろといろ）」を見る →</a>
+        </aside>
+        <p class="bookmark-tiny-note">☆ お気に入り登録は、お使いのブラウザの星マーク（ブックマーク）からいつでも追加いただけます。</p>
       </div>
     </section>
   </main>
@@ -1314,17 +1866,34 @@
       </nav>
     </div>
     <div class="container footer-bottom">
-      <span><span id="secret-admin-trigger" style="cursor:default; user-select:none; -webkit-user-select:none;">© 2026 AIGON.LAB</span>（表示版：tenjiCorp-r2-20261124-sp4）</span>
+      <span><span id="secret-admin-trigger" style="cursor:default; user-select:none; -webkit-user-select:none;">© 2026 AIGON.LAB</span>（表示版：tenjiCorp-r13-20261209-entrance）</span>
       <span>サイト制作：エスプリ・アルティザン</span>
     </div>
     <div id="secret-admin-door" class="container" style="display:none; padding-top:12px; padding-bottom:8px; text-align:center;"></div>
   </footer>
 
+  <!-- ▼ 活動日誌 拡大読書モーダル（A5判〜ハガキ大にポワンと広がる） ▼ -->
+  <div class="journal-modal-overlay" id="journalModal" aria-hidden="true">
+    <article class="journal-modal-paper" role="dialog" aria-modal="true" aria-labelledby="modalJournalTitle">
+      <div class="journal-modal-header">
+        <div>
+          <div class="journal-modal-date" id="modalJournalDate"></div>
+          <h3 class="journal-modal-title" id="modalJournalTitle"></h3>
+        </div>
+        <button type="button" class="journal-modal-close" id="modalJournalClose">× 閉じる</button>
+      </div>
+      <div class="journal-modal-body" id="modalJournalBody"></div>
+      <div class="journal-modal-footer">
+        <button type="button" class="journal-modal-close-bottom" id="modalJournalCloseBottom">読み終わったら閉じる</button>
+      </div>
+    </article>
+  </div>
+
   <script src="script.js"></script>
   <script src="cosmic.js"></script>
   <script>
     (function () {
-      // 1. ライブプレビューの自動縮尺調整
+      // 0. ライブプレビューの自動縮尺調整
       function scalePreviews() {
         document.querySelectorAll('.live-preview-box').forEach(function (box) {
           var iframe = box.querySelector('iframe');
@@ -1338,7 +1907,7 @@
       window.addEventListener('resize', scalePreviews);
       scalePreviews();
 
-      // 2. 文字サイズ切り替え
+      // 1. 文字サイズ切り替え
       var btn = document.getElementById('fontSizeToggle');
       if (btn) {
         btn.addEventListener('click', function () {
@@ -1349,6 +1918,47 @@
           scalePreviews();
         });
       }
+
+      // 2. 活動日誌 拡大読書モーダル制御
+      var jModal = document.getElementById('journalModal');
+      var jPaper = jModal ? jModal.querySelector('.journal-modal-paper') : null;
+      var jTitleEl = document.getElementById('modalJournalTitle');
+      var jDateEl = document.getElementById('modalJournalDate');
+      var jBodyEl = document.getElementById('modalJournalBody');
+      var jCloseTop = document.getElementById('modalJournalClose');
+      var jCloseBottom = document.getElementById('modalJournalCloseBottom');
+
+      window.openJournalModal = function (title, body, dateStr) {
+        if (!jModal) return;
+        jTitleEl.textContent = title || '現場メモ';
+        jDateEl.textContent = dateStr || '';
+        jBodyEl.textContent = body || '';
+        if (jPaper) jPaper.scrollTop = 0;
+        jBodyEl.scrollTop = 0;
+        jModal.classList.add('is-open');
+        jModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      };
+
+      function closeJournalModal() {
+        if (!jModal) return;
+        jModal.classList.remove('is-open');
+        jModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      if (jCloseTop) jCloseTop.addEventListener('click', closeJournalModal);
+      if (jCloseBottom) jCloseBottom.addEventListener('click', closeJournalModal);
+      if (jModal) {
+        jModal.addEventListener('click', function (e) {
+          if (e.target === jModal) closeJournalModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && jModal && jModal.classList.contains('is-open')) {
+          closeJournalModal();
+        }
+      });
 
       // 3. 会員専用ルーム認証（Firebase Authentication・合言葉はサーバー側で確認）
       var MEMBER_EMAIL = "aigon-member@toretamoo.com";
@@ -1559,10 +2169,13 @@
     function journalCard(row) {
       const e = node('article', undefined, 'journal-entry-card');
       const top = node('div');
-      top.append(node('h4', row.title || '現場メモ'));
+      const titleText = String(row.title || '現場メモ');
+      top.append(node('h4', titleText));
       const n = timestamp(row.createdAtMs), d = new Date(n);
+      let dateStr = '';
       if (n > 0 && !Number.isNaN(d.getTime())) {
-        const t = node('time', d.toLocaleString('ja-JP'));
+        dateStr = d.toLocaleString('ja-JP');
+        const t = node('time', dateStr);
         t.dateTime = d.toISOString();
         top.append(t);
       }
@@ -1570,17 +2183,16 @@
       top.append(node('p', bodyText, 'journal-body'));
       e.append(top);
 
-      if (bodyText.length > 75 || bodyText.includes('\n')) {
-        const toggleBtn = node('button', '続きを読む ▼', 'journal-toggle-btn');
-        toggleBtn.type = 'button';
-        toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.addEventListener('click', () => {
-          const opened = e.classList.toggle('is-open');
-          toggleBtn.textContent = opened ? '閉じる ▲' : '続きを読む ▼';
-          toggleBtn.setAttribute('aria-expanded', opened ? 'true' : 'false');
-        });
-        e.append(toggleBtn);
-      }
+      const openBtn = node('button', '📖 大きく広げて読む', 'journal-toggle-btn');
+      openBtn.type = 'button';
+      e.append(openBtn);
+
+      e.addEventListener('click', () => {
+        if (typeof window.openJournalModal === 'function') {
+          window.openJournalModal(titleText, bodyText, dateStr);
+        }
+      });
+
       return e;
     }
 
@@ -1597,7 +2209,7 @@
         const rows = await readAll('journals');
         if (v !== version) return;
         listEl.replaceChildren(...rows.map(journalCard));
-        message('journals-status', rows.length ? fetchedMessage(rows.length) + '（枠内のスライダーで全件ご覧いただけます）' : '取得完了：0件。活動日誌はまだ登録されていません。');
+        message('journals-status', rows.length ? fetchedMessage(rows.length) + '（カードを押すとA5判サイズに大きく広がります）' : '取得完了：0件。活動日誌はまだ登録されていません。');
       } catch (e) {
         if (v === version) { listEl.replaceChildren(); message('journals-status', errorText(e)); }
       } finally {
